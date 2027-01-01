@@ -32,7 +32,7 @@ const skyG=new THREE.Group();extra.up_sky=skyG;upG.add(skyG);
  const ce=mesh(new THREE.PlaneGeometry(8,L),std({color:'#fff4ea',roughness:1}),0,H,C0,g,false);ce.rotation.x=Math.PI/2;ce.receiveShadow=false;for(let z=.2;z<RZ;z+=1.5)box(8,.14,.14,surf.walnut,0,H-.07,z,g,false);
  for(const s of[-1,1]){const w=mesh(new THREE.PlaneGeometry(L,H),wallM,s*4,H/2,C0,g,false);w.rotation.y=-s*Math.PI/2;w.receiveShadow=true;box(.04,.8,L,wains,s*3.98,.4,C0,g,false);box(.07,.05,L,white,s*3.97,.82,C0,g,false)}
  // tall windows over the street
- const seg=(x0,x1,y0,y1)=>box(x1-x0,y1-y0,.14,wallM,(x0+x1)/2,(y0+y1)/2,RZ+.07,g,false);const wx=[-1.9,.35,2.6],hw=.72;let x=-4;for(const c of wx){seg(x,c-hw,0,H);seg(c-hw,c+hw,0,.5);seg(c-hw,c+hw,2.3,H);x=c+hw;
+ const seg=(x0,x1,y0,y1)=>wallUV(box(x1-x0,y1-y0,.14,wallM,(x0+x1)/2,(y0+y1)/2,RZ+.07,g,false),RZ-RB,-4,[4,5],H);const wx=[-1.9,.35,2.6],hw=.72;let x=-4;for(const c of wx){seg(x,c-hw,0,H);seg(c-hw,c+hw,0,.5);seg(c-hw,c+hw,2.3,H);x=c+hw;
   const sky=mesh(new THREE.PlaneGeometry(hw*2,1.8),new THREE.MeshBasicMaterial({map:skyTex,toneMapped:false}),c,1.4,RZ+.16,g,false);sky.rotation.y=Math.PI;for(const e of[-hw,0,hw])box(.05,1.84,.12,white,c+e,1.4,RZ+.05,g,false);for(const y of[.5,1.72,2.3])box(hw*2+.06,.05,.12,white,c,y,RZ+.05,g,false);box(hw*2+.24,.04,.28,white,c,.5,RZ-.06,g,false);
   for(const s of[-1,1]){const cu=mesh(new THREE.CylinderGeometry(.11,.13,2.1,18,1,true),std({color:'#f3b2c2',roughness:.95,side:2}),c+s*(hw+.06),1.35,RZ-.08,g);cu.scale.z=.5}mesh(cyl(.014,.014,hw*2+.5,10).rotateZ(Math.PI/2),brass,c,2.42,RZ-.08,g,false)}seg(x,4,0,H);box(8,.6,.03,wains,0,.25,RZ-.01,g,false).visible=false;
  // railing around the stairs, open on one side

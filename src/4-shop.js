@@ -43,13 +43,15 @@ const brass=std({envMapIntensity:2,color:'#d9a94a',metalness:1,roughness:.28}),s
 const wallM=std({color:'#fff',roughness:.9,bumpMap:T.crumbB,bumpScale:.25}),wains=std({color:'#fff',roughness:.6}),floorM=std({roughness:.35}),facM=std({roughness:.55}),cntM=std({roughness:.5}),cntTop={m:surf.marble};
 const RX=4,RZ=5.4,RB=-3.4,RH=3;
 /* shell of the room */
+// a wall built from pieces still shows one picture, so patterns and murals run across it
+const wallUV=(o,W,x0=-W/2,f=[4,5],H=RH)=>{const u=o.geometry.attributes.uv,p=o.geometry.attributes.position;for(const s of f)for(let i=s*4;i<s*4+4;i++)u.setXY(i,(s===4?1:-1)*(p.getX(i)+o.position.x-x0)/W+(s===4?0:1),(p.getY(i)+o.position.y)/H);return o};
 {const f=mesh(new THREE.PlaneGeometry(8,RZ-RB),floorM,0,0,(RZ+RB)/2,shop,false);f.rotation.x=-Math.PI/2;
  const c=mesh(new THREE.PlaneGeometry(8,RZ-RB),std({color:'#fff4ea',roughness:1}),0,RH,(RZ+RB)/2,shop,false);c.rotation.x=Math.PI/2;c.receiveShadow=false;
  for(const s of[-1,1]){const w=mesh(new THREE.PlaneGeometry(RZ-RB,RH),wallM,s*RX,RH/2,(RZ+RB)/2,shop,false);w.rotation.y=-s*Math.PI/2;box(.04,.95,RZ-RB,wains,s*(RX-.02),.475,(RZ+RB)/2,s>0?rightG:shop,false);box(.07,.05,RZ-RB,white,s*(RX-.03),.97,(RZ+RB)/2,s>0?rightG:shop,false);
   for(let z=RB+.5;z<RZ;z+=.6)box(.02,.7,.45,wains,s*(RX-.05),.48,z,s>0?rightG:shop,false)}
  const bw=mesh(new THREE.PlaneGeometry(8,RH),phy({map:tiles(4,4,['#f9dcd8','#fbe9e1','#f6d2d0','#fdf0e8'],'#d9b5ab',14,5.4),bumpMap:tiles(4,4,0,0,14,5.4,true),bumpScale:1.2,roughness:.18,clearcoat:.5}),0,RH/2,RB,shop,false);
  // front wall with a shop window and a door
- const mats=[wallM,wallM,wallM,wallM,facM,wallM],seg=(x0,x1,y0,y1)=>box(x1-x0,y1-y0,.16,mats,(x0+x1)/2,(y0+y1)/2,RZ+.08,frontG,false);
+ const mats=[wallM,wallM,wallM,wallM,facM,wallM],seg=(x0,x1,y0,y1)=>wallUV(box(x1-x0,y1-y0,.16,mats,(x0+x1)/2,(y0+y1)/2,RZ+.08,frontG,false),RZ-RB,-RX,[5]);
  seg(-4,-3.3,0,RH);seg(.7,1.1,0,RH);seg(2.1,4,0,RH);seg(-3.3,.7,0,.62);seg(-3.3,.7,2.45,RH);seg(1.1,2.1,2.4,RH);
  for(const x of[-3.3,-1.97,-.63,.7])box(.06,1.86,.2,white,x,1.53,RZ+.08,frontG,false);for(const y of[.62,2.02,2.45])box(4.06,.06,.2,white,-1.3,y,RZ+.08,frontG,false);box(4.1,.04,.4,white,-1.3,.66,RZ-.08,frontG,false);
  mesh(new THREE.PlaneGeometry(4,1.8),glass,-1.3,1.53,RZ+.1,frontG,false);for(const x of[1.1,2.1])box(.07,2.4,.22,white,x,1.2,RZ+.08,frontG,false);box(1.07,.07,.22,white,1.6,2.4,RZ+.08,frontG,false)}
@@ -144,8 +146,8 @@ function laySeats(st){for(const g of seatZ){g.traverse(o=>o.geometry&&o.geometry
 function setMap(m,t,c='#ffffff'){if(m.map&&m.map.owned)m.map.dispose();m.map=t||null;if(t)t.owned=true;m.color.set(c);m.needsUpdate=true}
 function applyStyle(st,what){const on=k=>!what||what===k,O=k=>OPT[k][st[k]][3];
   if(on('light')&&S)stepDay(0,0,true);else if(on('light')){const l=O('light');sun.color.set(l.sun);sun.base=l.i;hemi.intensity=l.h;lamps.forEach(x=>x.intensity=l.lamp);scene.environmentIntensity=l.e;R.toneMappingExposure=l.ex;drawSky(l.sky);patch.material.opacity=l.i/4.6}
-  if(on('walls')){const w=O('walls');setMap(wallM,w.t?.(),w.c||'#fff');wains.color.set(w.w)}
-  if(on('floor')){const f=O('floor');setMap(floorM,f.t());floorM.roughness=f.r}
+  if(on('walls')){const w=O('walls');setMap(wallM,w.t?.(),w.c||'#fff');wallM.bumpMap=w.p?brushB:T.crumbB;wallM.bumpScale=w.p||.25;wains.color.set(w.w)}
+  if(on('floor')){const f=O('floor');setMap(floorM,f.t());floorM.roughness=f.r;if(!!floorM.bumpMap!==!!f.p){floorM.bumpMap=f.p?brushB:null;floorM.needsUpdate=true}floorM.bumpScale=f.p||1}
   if(on('counter')){const c=O('counter');cntM.map=c.wood?walT:null;cntM.color.set(c.c||'#fff');cntM.needsUpdate=true;ctop.material=surf[c.top]}
   if(on('tables')||on('chairs')||on('seats'))buildSeating(st);
   if(on('display')){const d=O('display');for(const s of steps)s.material=d.top?surf[d.top]:shelfM;if(d.c)shelfM.color.set(d.c);trimM.color.set(d.trim||'#d9b36c')}
