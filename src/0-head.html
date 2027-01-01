@@ -39,6 +39,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}.tabs button{flex:none;background:var(--pink);padding:0 13px}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
 .ck.ok{outline:3px solid var(--butter)}
 .li.t{grid-template-columns:minmax(0,1fr) auto}.li .ok{font-weight:700;color:var(--deep);font-size:15px}.map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:14px 0}.map span{display:flex;flex-direction:column;align-items:center;justify-content:center;height:44px;border-radius:10px;background:#f3dfe3;color:#6b4a53;font-size:13px}.map svg{width:16px;height:16px}.map .past{background:var(--butter);color:var(--ink,#3a1420)}.map .now{background:var(--deep);color:#fff}.li .upg{display:block}.locked{color:#6b4a53}.locked svg{display:inline-block;width:18px;height:18px;vertical-align:-3px}.op .lku{display:grid;place-items:center;background:#f3dfe3}.op .lku svg{width:24px;height:24px}
+.sw2{width:56px;min-width:56px;height:32px;min-height:32px;border-radius:16px;padding:0;background:#dcc3c9;position:relative;flex:none}.sw2::after{content:'';position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.sw2[aria-checked=true]{background:var(--deep)}.sw2[aria-checked=true]::after{transform:translateX(24px)}.dim{opacity:.5}
 .li .bar{margin-top:6px}
 .bd{display:inline-block;font-style:normal;font-weight:700;font-size:13px;line-height:1.2;background:var(--butter);border-radius:7px;padding:2px 7px;margin:0 0 3px}.two{display:flex!important;gap:6px;align-items:center}.li .hrt,.hrt{width:44px;min-width:44px;padding:0;display:inline-grid;place-items:center;background:none;color:var(--deep)}.hrt[aria-pressed=true] svg{fill:var(--deep)}dialog h2 .hrt{vertical-align:middle;margin-left:6px}
 #nav button{min-height:38px;background:none;border-radius:11px;padding:0 14px;position:relative}
@@ -173,7 +174,7 @@ dialog[open]:has(>.hero){display:grid;grid-template-columns:40% minmax(0,1fr);co
       <button id="done" class="go">Finish cake</button>
     </div>
   </div>
-  <div id="tray" hidden><h2><span id="trayt"></span><span class="hb"><button id="sorry" hidden>Sorry, not today</button><button id="till">Register</button></span></h2><div class="row" id="cakes"></div></div>
+  <div id="tray" hidden><h2><span id="trayt"></span><span class="hb"><button id="sorry" hidden>Sorry, not today</button><button id="drk">Drinks</button><button id="till">Register</button></span></h2><div class="row" id="cakes"></div></div>
   <button id="grip" aria-label="Move the panel out of the way" aria-expanded="true"></button>
   <div id="say" hidden><b id="sayn"></b><span id="sayt"></span><div class="bar"><i id="pat"></i></div></div>
   <div id="toast" role="status"></div>

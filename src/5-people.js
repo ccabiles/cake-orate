@@ -18,14 +18,14 @@ function faceGeo(f,fem,inflate){const nu=64,nv=54,P=[],C=[],ix=[],up=t=>.42*t+.5
 function taper(pts,r,flat=1){const c=new THREE.CatmullRomCurve3(pts),n=16,m=7,g=new THREE.TubeGeometry(c,n,r,m),p=g.attributes.position,q=V3();for(let i=0;i<=n;i++){c.getPointAt(i/n,q);const k=Math.pow(Math.sin(Math.PI*(.06+.88*i/n)),.7);for(let j=0;j<=m;j++){const a=i*(m+1)+j;p.setXYZ(a,q.x+(p.getX(a)-q.x)*k,q.y+(p.getY(a)-q.y)*k*flat,q.z+(p.getZ(a)-q.z)*k)}}g.computeVertexNormals();return g}
 const eyeMs={},eyeMat=c=>eyeMs[c]??=phy({roughness:.12,clearcoat:1,map:(()=>{const t=textTex(512,256,()=>{});t.redraw((g,w,h)=>{g.fillStyle='#fbf6f1';g.fillRect(0,0,w,h);const x=w*.25,y=h*.5,d=(r,f,dx=0,dy=0)=>{g.fillStyle=f;g.beginPath();g.arc(x+dx,y+dy,r,0,TAU);g.fill()};d(49,'#1d1310');const l=g.createRadialGradient(x,y+8,8,x,y,46);l.addColorStop(0,c);l.addColorStop(.55,c);l.addColorStop(1,'#1d1310');d(45,l);d(23,'#0b0706');d(11,'#ffffff',15,-17);d(5,'#ffffffb0',-14,15)});return t})()});
 const hairB=tex(128,128,(g,w,h)=>{fill(g,'#808080',w,h);for(let i=0;i<150;i++){g.strokeStyle=pick(['#ffffff55','#00000055','#ffffff33','#00000066']);g.lineWidth=rnd(.6,2.4);const x=rnd(w);g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+rnd(-5,5),h*.3,x+rnd(-5,5),h*.7,x,h);g.stroke()}},3,1);
-function makePerson(judge){
-  const g=new THREE.Group(),sk=std({color:pick(SKIN),roughness:.55}),hc=std({color:judge?'#c9c4c6':pick(HAIR),roughness:.6,bumpMap:hairB,bumpScale:1.6}),topM=std({color:judge?'#27345c':pick(CLOTH),roughness:.92,bumpMap:T.cloth,bumpScale:.5}),botM=std({color:judge?'#27345c':pick(['#3d4663','#54453f','#2e2b31','#7a6a5c','#5a6d88']),roughness:.9}),shoe=std({color:pick(['#3b2a25','#f3ece6','#7c2f33']),roughness:.5});
+function makePerson(judge,kid){
+  const g=new THREE.Group(),sk=std({color:kid?.skin||pick(SKIN),roughness:.55}),hc=std({color:judge?'#c9c4c6':kid?.hair||pick(HAIR.slice(0,kid?6:8)),roughness:.6,bumpMap:hairB,bumpScale:1.6}),topM=std({color:judge?'#27345c':pick(kid?['#ffb52e','#4fb3a5','#ef6a85','#5c9be0','#8fc15a','#b58be0']:CLOTH),roughness:.92,bumpMap:T.cloth,bumpScale:.5}),botM=std({color:judge?'#27345c':pick(['#3d4663','#54453f','#2e2b31','#7a6a5c','#5a6d88']),roughness:.9}),shoe=std({color:pick(['#3b2a25','#f3ece6','#7c2f33']),roughness:.5});
   const fem=judge?0:Math.random()<.5,w=judge?1:rnd(.9,1.16),P=(geo,m,x,y,z,par=g)=>mesh(geo,m,x,y,z,par);
   const body=new THREE.Group();g.add(body);
   const torso=P(lathe(fem?[[.0001,.84],[.155,.86],[.165,.95],[.125,1.1],[.15,1.27],[.14,1.37],[.06,1.43],[.0001,1.44]]:[[.0001,.84],[.15,.86],[.152,1],[.158,1.15],[.172,1.3],[.15,1.39],[.06,1.44],[.0001,1.45]],28),topM,0,0,0,body);torso.scale.set(w,1,.68*w);
   const skirt=fem&&Math.random()<.5;if(skirt){const s=P(lathe([[.13,.08],[.17,-.03],[.27,-.48],[.265,-.48],[.15,-.03]],28),Math.random()<.5?topM:botM,0,.98,0,body);s.scale.set(w,1,.8);s.material.side=2;g.userData.skirt=s}
   P(cyl(.045,.055,.1,14),sk,0,1.46,0,body);
-  const head=new THREE.Group();head.position.set(0,1.625,0);head.scale.setScalar(1.2);body.add(head);
+  const head=new THREE.Group();head.position.set(0,1.625,0);head.scale.setScalar(kid?1.62:1.2);if(kid)head.position.y=1.68;body.add(head);
   const F=faceShape(fem),fm=sk.clone();fm.vertexColors=true;P(faceGeo(F,fem),fm,0,0,0,head);
   const tone=(c,k)=>sk.color.clone().lerp(new THREE.Color(c),k),lidM=std({color:fem?tone('#8a4a58',.28):tone('#5a2a1c',.14),roughness:.6}),lash=new THREE.MeshBasicMaterial({color:'#1c110e'}),iris=eyeMat(pick(['#6b4326','#4f7a4a','#3f78a8','#7d5a34']));
   for(const s of[-1,1]){const ear=P(sph(.024,12,10),sk,s*(F.rx+.001),-.006,-.008,head);ear.scale.set(.42,1.2,.8);const er=P(new THREE.TorusGeometry(.016,.0038,6,14),sk,s*(F.rx+.006),-.005,-.006,head);er.scale.y=1.3;er.rotation.y=Math.PI/2-s*.3;
@@ -39,37 +39,66 @@ function makePerson(judge){
   const mouths={smile,flat,grim,shout};for(const m in mouths)mouths[m].visible=m==='smile';
 
   // hair
-  const cap=(y,th,z=-.012,s=1.13)=>{const h=P(new THREE.SphereGeometry(.105*s,26,16,0,TAU,0,th),hc,0,y,z,head);h.scale.set(.96,1.1,1.07);h.rotation.x=-.42;return h},style=judge?'bun':fem?pick(['bob','long','bun','curl']):pick(['short','short','curl','bald','cap']);
+  const cap=(y,th,z=-.012,s=1.13)=>{const h=P(new THREE.SphereGeometry(.105*s,26,16,0,TAU,0,th),hc,0,y,z,head);h.scale.set(.96,1.1,1.07);h.rotation.x=-.42;return h},style=judge?'bun':fem?pick(['bob','long','bun','curl']):pick(kid?['short','short','curl','cap']:['short','short','curl','bald','cap']);
   if(style!=='bald'&&style!=='curl')cap(.012,1.62);
   if(style==='bob'||style==='long'){const L=style==='long'?.3:.15,h=P(new THREE.CylinderGeometry(.112,.122,L,24,1,true,Math.PI*.42,Math.PI*1.16),hc,0,-L/2+.03,-.012,head);h.material.side=2}
   if(style==='bun')P(sph(.05,16,12),hc,0,.11,-.07,head);
   if(style==='curl')for(let i=0;i<46;i++){const a=rnd(TAU),t=Math.acos(rnd(-.15,1)),x=Math.sin(t)*Math.cos(a),y=Math.cos(t),z=Math.sin(t)*Math.sin(a);if(z>.35&&y<.55)continue;P(sph(rnd(.024,.034),8,6),hc,x*.1,y*.125+.01,z*.1-.01,head)}
   if(style==='cap'){const c=P(new THREE.SphereGeometry(.127,28,14,0,TAU,0,1.5),topM,0,.036,-.01,head);c.scale.set(.98,1,1.05);c.rotation.x=-.1;const v=P(cyl(.088,.088,.008,28),topM,0,.062,.098,head);v.scale.set(1,1,.95);v.rotation.x=.14}
-  if(judge||Math.random()<.2){const gm=judge?brass:dark,z=F.z(F.ew,.011)+.0165;for(const s of[-1,1]){P(new THREE.TorusGeometry(.0265,.0022,6,26),gm,s*(F.ew+.001),.009,z,head).castShadow=false;const t=P(cyl(.0017,.0017,.1,6),gm,s*(F.rx-.006),.012,z-.055,head);t.rotation.x=Math.PI/2;t.castShadow=false}const b=P(cyl(.0018,.0018,.024,6),gm,0,.013,z+.004,head);b.rotation.z=Math.PI/2}
-  if(!fem&&!judge&&Math.random()<.35)P(faceGeo(F,fem,true),hc,0,0,0,head);
+  if(judge||Math.random()<(kid?.12:.2)){const gm=judge?brass:dark,z=F.z(F.ew,.011)+.0165;for(const s of[-1,1]){P(new THREE.TorusGeometry(.0265,.0022,6,26),gm,s*(F.ew+.001),.009,z,head).castShadow=false;const t=P(cyl(.0017,.0017,.1,6),gm,s*(F.rx-.006),.012,z-.055,head);t.rotation.x=Math.PI/2;t.castShadow=false}const b=P(cyl(.0018,.0018,.024,6),gm,0,.013,z+.004,head);b.rotation.z=Math.PI/2}
+  if(!fem&&!judge&&!kid&&Math.random()<.35)P(faceGeo(F,fem,true),hc,0,0,0,head);
   // arms and legs
-  const arm=s=>{const a=new THREE.Group();a.position.set(s*.178*w,1.355,0);body.add(a);P(limb(.046,.037,.27),topM,0,0,0,a);const f=new THREE.Group();f.position.y=-.27;a.add(f);P(limb(.036,.026,.23),topM,0,0,0,f);const h=P(sph(.033,14,10),sk,0,-.265,.006,f);h.scale.set(.75,1.25,1);a.rotation.z=s*.1;f.rotation.x=-.2;return{a,f}};
-  const leg=s=>{const a=new THREE.Group();a.position.set(s*.078*w,.88,0);g.add(a);P(limb(.072,.05,.42),skirt?sk:botM,0,0,0,a);const f=new THREE.Group();f.position.y=-.42;a.add(f);P(limb(.05,.036,.38),skirt?sk:botM,0,0,0,f);const sh=P(new THREE.CapsuleGeometry(.04,.13,5,12).rotateX(Math.PI/2),shoe,0,-.415,.045,f);sh.scale.y=.8;return{a,f}};
+  const arm=s=>{const a=new THREE.Group();a.position.set(s*.178*w,1.355,0);body.add(a);P(limb(.046,.037,.27),topM,0,0,0,a);const f=new THREE.Group();f.position.y=-.27;a.add(f);P(limb(.036,.026,.23),topM,0,0,0,f);const h=P(sph(.033,14,10),sk,0,-.265,.006,f);h.scale.set(.75,1.25,1);a.rotation.z=s*.1;f.rotation.x=-.2;return{a,f,h}};
+  const leg=s=>{const a=new THREE.Group();a.position.set(s*.078*w,.88,0);g.add(a);P(limb(.072,.05,.42),skirt?sk:botM,0,0,0,a);const f=new THREE.Group();f.position.y=-.42;a.add(f);P(limb(.05,.036,.38),skirt?sk:botM,0,0,0,f);const t=new THREE.Group();t.position.y=-.38;f.add(t);const sh=P(new THREE.CapsuleGeometry(.04,.13,5,12).rotateX(Math.PI/2),shoe,0,-.035,.045,t);sh.scale.y=.8;return{a,f,t}};
   const L=arm(-1),Ra=arm(1),l1=leg(-1),l2=leg(1);
   if(judge){const b=box(.17,.23,.012,surf.walnut,0,-.27,.09,L.f);b.rotation.x=-1;box(.15,.2,.004,white,0,0,.009,b,false);mesh(cyl(.035,.035,.012,18).rotateX(Math.PI/2),brass,.09,1.28,.118,body);for(const s of[-1,1]){const r=box(.02,.07,.004,std({color:'#b5204f'}),.09+s*.012,1.23,.112,body,false);r.rotation.z=s*.2}L.a.rotation.x=-.5;L.f.rotation.x=-1.1}
-  g.scale.setScalar(rnd(.93,1.05));g.traverse(o=>{if(o.isMesh)o.frustumCulled=true});
-  Object.assign(g.userData,{body,head,L,Ra,l1,l2,mouths,judge,ph:rnd(9)});return g}
+  g.scale.setScalar(kid?rnd(.66,.74):rnd(.93,1.05));const fork=mesh(cyl(.0035,.0035,.13,6),steel,-.01,-.285,.05,Ra.f,false);fork.rotation.x=1.25;fork.visible=false;g.traverse(o=>{if(o.isMesh)o.frustumCulled=true});
+  Object.assign(g.userData,{body,head,L,Ra,l1,l2,mouths,judge,kid:!!kid,fork,torso,ts:torso.scale.clone(),skin:sk.color.getHex(),hair:hc.color.getHex(),ph:rnd(9),cyc:rnd(),ges:'none',gt:rnd(1,4),gz:[0,0],gzt:rnd(2),blink:rnd(4),shift:rnd()<.5?1:-1,st:rnd(2,5),hw:0,bt:0,bp:3.6,bk:'bite'});return g}
 const giftBox=()=>{const g=new THREE.Group();box(.24,.15,.24,std({color:'#f9bcc8',roughness:.6}),0,0,0,g);box(.245,.152,.035,std({color:'#b0184d',roughness:.5}),0,0,0,g,false);box(.035,.152,.245,std({color:'#b0184d',roughness:.5}),0,0,0,g,false);return g};
 // expressions: eyelids (lower is wider), brow lift, brow tilt (positive is worried) and mouth
 const MOOD={happy:{lid:-.12,up:0,tilt:0,mouth:'smile'},shock:{lid:-.62,up:.014,tilt:.28,mouth:'shout'},disgust:{lid:.28,up:-.004,tilt:-.38,mouth:'grim'},cringe:{lid:.42,up:.002,tilt:.42,mouth:'grim'},bored:{lid:.34,up:.001,tilt:-.03,mouth:'flat'},unsure:{lid:-.2,up:.005,tilt:.26,mouth:'flat'},awe:{lid:-.5,up:.013,tilt:.05,mouth:'smile'}};
 // play a reaction: a mood on the face plus a movement of the body
 function feel(p,mood,move,time){const u=p.g.userData;u.mood=mood;u.act={move,t:0,d:time,side:Math.random()<.5?-1:1}}
-function react(u,t,dt,k,sit){const a=u.act;let yaw=0,nod=0,lean=0,jump=0;if(a){a.t+=dt;const x=a.t/a.d,e=Math.sin(Math.PI*clamp(x)),q=sst(0,.12,x)*(1-sst(.82,1,x)),arm=(A,ax,fx,az)=>{A.a.rotation.x=lerp(A.a.rotation.x,ax,q);A.f.rotation.x=lerp(A.f.rotation.x,fx,q);A.z=az*q};
-  if(a.move==='jump'){const c=(a.t*2.1)%1;jump=calm||a.t>1.4?0:Math.abs(Math.sin(Math.PI*c))*(sit?.05:.15)*q;arm(u.Ra,-2.3,-.9,.35);if(!u.judge)arm(u.L,-2.3,-.9,.35);yaw=Math.sin(a.t*7)*.3*q;nod=.22*q}
-  if(a.move==='cringe'){arm(u.Ra,-1.25,-1.95,-.25);if(!u.judge)arm(u.L,-1.1,-1.95,-.25);yaw=a.side*.5*q;nod=-.05*q;lean=-.13*q}
-  if(a.move==='look'){yaw=Math.sin(a.t*1.9)*.85*q*a.side;nod=Math.sin(a.t*1.3)*-.22*q}
-  if(a.move==='shiver'){yaw=Math.sin(a.t*24)*.07*q;lean=-.06*q;arm(u.Ra,-.95,-1.9,-.3);if(!u.judge)arm(u.L,-.95,-1.9,-.3)}
-  if(a.move==='admire'){yaw=Math.sin(a.t*1.3)*.6*q*a.side;nod=-.24*e;arm(u.Ra,-1.2,-1.75,-.25)}
-  if(a.move==='sigh'){nod=.2*e;yaw=a.side*.35*q}
+function react(u,J,dt){const a=u.act;if(!a)return;a.t+=dt;const x=a.t/a.d,e=Math.sin(Math.PI*clamp(x)),q=sst(0,.14,x)*(1-sst(.78,1,x)),
+  arm=(K,ax,fx,ay)=>{if(u.judge&&K==='L')return;J[K+'a']=lerp(J[K+'a'],ax,q);J[K+'f']=lerp(J[K+'f'],fx,q);J[K+'y']=lerp(J[K+'y'],(K==='L'?1:-1)*ay,q)},both=(ax,fx,ay)=>{arm('R',ax,fx,ay);arm('L',ax+.08,fx+.06,ay)};
+  if(a.move==='jump'){const c=(a.t*2.1)%1;J.hop=calm||a.t>1.4?0:Math.sin(Math.PI*c)*.15*q;both(-1.15,-2.1,.35);J.yaw=Math.sin(a.t*6)*.3*q;J.nod=.22*q}
+  if(a.move==='cringe'){both(-.85,-2.1,.5);J.yaw=a.side*.5*q;J.nod=-.05*q;J.lean=-.1*q;J.roll=-a.side*.06*q}
+  if(a.move==='look'){const g=Math.floor(a.t/.9);J.yaw=[.7,-.35,.95,-.75][g%4]*a.side*q;J.nod=[-.12,-.3,.05,-.2][g%4]*q;J.twist=J.yaw*.25}
+  if(a.move==='shiver'){J.yaw+=Math.sin(a.t*24)*.06*q;J.lean=-.05*q;both(-.5,-1.75,.95)}
+  if(a.move==='admire'){J.yaw=Math.sin(a.t*1.1)*.55*q*a.side;J.nod=-.24*e;J.twist=J.yaw*.3;if(a.side>0)arm('R',-.75,-2.25,.35);else both(-.35,-1.75,.8)}
+  if(a.move==='sigh'){J.nod=.2*e;J.yaw=a.side*.35*q;J.lean=.05*e;J.Ra=lerp(J.Ra,.1,q)}
   if(a.t>=a.d){u.act=null;u.mood=u.rest||'happy'}}
- u.head.rotation.y=lerp(u.head.rotation.y,yaw,k*.9);u.head.rotation.x=lerp(u.head.rotation.x,nod,k*.9);u.body.rotation.x=lerp(u.body.rotation.x,lean,k);u.body.position.y=jump;for(const[A,s]of[[u.L,-1],[u.Ra,1]]){A.a.rotation.z=lerp(A.a.rotation.z,s*(.1+(a?A.z||0:0)),k)}}
-function pose(p,mode,t,dt){const u=p.userData,k=1-Math.exp(-dt*9),s=Math.sin(t*6.6+u.ph),go=(o,x)=>o.rotation.x=lerp(o.rotation.x,x,k);const w=mode==='walk',sit=mode==='sit',eat=mode==='eat'||mode==='eatsit',S=sit||mode==='eatsit';
-  go(u.l1.a,S?-1.5:w?s*.5:0);go(u.l2.a,S?-1.5:w?-s*.5:0);go(u.l1.f,S?1.5:w?Math.max(0,-s)*.7+.08:0);go(u.l2.f,S?1.5:w?Math.max(0,s)*.7+.08:0);
-  const hold=u.box?-.75:null;if(!u.judge){go(u.L.a,hold??(S?-.5:w?-s*.4:.04));go(u.L.f,hold??(S?-.9:-.25))}
-  const e=Math.sin(t*3);go(u.Ra.a,hold??(eat?-.75-.25*e:w?s*.4:S?-.5:.04));go(u.Ra.f,hold??(eat?-1.5-.55*e:S?-.9:-.25));
-  p.position.y=lerp(p.position.y,S?-.4:w?Math.abs(s)*.022:0,k);u.body.scale.y=1+Math.sin(t*1.7+u.ph)*.004;u.head.rotation.z=Math.sin(t*.9+u.ph)*.04;const bl=(t*.31+u.ph)%1<.035;const M=MOOD[u.mood]||MOOD.happy;for(const l of u.lids)l.rotation.x=lerp(l.rotation.x,bl&&M.lid<.3&&M.lid>-.3?.8:M.lid,bl?1:k);for(const b of u.brows){b.g.position.y=lerp(b.g.position.y,b.y+M.up,k);b.g.rotation.z=lerp(b.g.rotation.z,b.s*M.tilt,k)}for(const m in u.mouths)u.mouths[m].visible=m===M.mouth;react(u,t,dt,k,S);if(u.skirt){u.skirt.rotation.x=lerp(u.skirt.rotation.x,S?-1.15:0,k);u.skirt.scale.y=lerp(u.skirt.scale.y,S?.85:1,k)}}
+// how people move: steps follow the distance walked, hips and feet carry the weight, and hands find something to do
+const bump=(c,a,w)=>{let d=Math.abs(c-a);d=Math.min(d,1-d);d/=w;return Math.exp(-d*d)};
+const GES={none:{R:[.05,-.22,.1],L:[.05,-.2,.1]},clasp:{R:[-.24,-1.12,.66],L:[-.2,-1.16,.66]},pocket:{R:[.16,-.62,.25],L:[.06,-.22,.1]},chin:{R:[-.62,-2.32,.42],L:[-.3,-1.45,.95]},arms:{R:[-.34,-1.5,1],L:[-.42,-1.42,1]}};
+function pose(g,mode,t,dt){const u=g.userData,sc=g.scale.x,k=1-Math.exp(-dt*13),k2=1-Math.exp(-dt*5),S=mode==='sit'||mode==='eatsit',eat=mode.startsWith('eat'),kid=u.kid;
+  u.sitT=clamp((u.sitT||0)+(S?1:-1.2)*dt/.95);const si=smooth(u.sitT),mid=Math.sin(Math.PI*u.sitT),sp=(u.spd||0)/sc,om=Math.abs(u.om||0);
+  const G=u.gait=lerp(u.gait||0,clamp(Math.max(sp/1.2,Math.min(.38,om*.16)),0,1.12),1-Math.exp(-dt*9)),c=u.cyc=(u.cyc+dt*Math.max(sp,om*.2)/lerp(.62,kid?1.2:1.3,Math.min(1,G)))%1,still=(1-G)*(1-si);
+  // standing: weight moves from one leg to the other
+  u.st-=dt;if(u.st<=0){u.st=kid?rnd(1.2,3):rnd(3,7);u.shift*=-1}u.sh=lerp(u.sh||0,u.shift*still,1-Math.exp(-dt*2.2));
+  const legs=[[u.l1,(c+.5)%1,-1],[u.l2,c,1]];let drop=-9;for(const[L,q,s]of legs){const rel=Math.max(0,-s*(u.sh||0));let h=-(.1+.4*Math.cos(TAU*q))*G-.17*rel,n=G*(.05+.2*bump(q,.12,.07)+1.02*bump(q,.72,.115))+.34*rel,f=G*(-.3*bump(q,.0,.05)+.6*bump(q,.58,.085)-.12*bump(q,.9,.06));
+    if(kid&&still>.5&&(u.mood==='awe'||u.mood==='happy'))f+=Math.max(0,Math.sin(t*3.2+u.ph))*.3*still;
+    h=lerp(h,-1.5-(kid?0:.03*s),si);n=lerp(n,kid?1.3+.28*Math.sin(t*2.6+s):1.46+.12*s,si);f*=1-si;
+    L.a.rotation.x=lerp(L.a.rotation.x,h,k);L.f.rotation.x=lerp(L.f.rotation.x,n,k);h=L.a.rotation.x;n=L.f.rotation.x;L.t.rotation.x=lerp(L.t.rotation.x,f-(kid&&S?0:h+n),k);L.a.rotation.z=lerp(L.a.rotation.z,s*(.03+.05*si)*(1-G*.6),k2);
+    const pt=L.t.rotation.x+h+n;drop=Math.max(drop,.42*Math.cos(h)+.38*Math.cos(h+n)+(pt>0?.1*Math.sin(pt):-.05*Math.sin(pt)))}
+  // arms, body and head: start from walking or resting, then eating, talking, carrying or reacting on top
+  const sw=Math.cos(TAU*c),J={hop:0,lean:.035*G+(S||u.sitT>0?.34*mid:0),roll:-.035*(u.sh||0)+.028*G*Math.sin(TAU*c),twist:-.09*G*sw,yaw:0,nod:0,tilt:0};
+  u.gt-=dt;if(u.gt<=0){u.gt=rnd(4,9);u.ges=kid?pick(['none','none','clasp']):pick(['none','clasp','pocket','chin','arms','none'])}
+  const ge=GES[still>.6&&!eat?u.ges:'none'];for(const[K,s]of[['R',1],['L',-1]]){const w=-s*sw;const[a,f,y]=ge[K];J[K+'a']=a*(1-G)+G*(.02-.36*w);J[K+'f']=f*(1-G)+G*(-.34-.24*Math.max(0,w));J[K+'y']=-s*y*(1-G*.7);if(si>0){J[K+'a']=lerp(J[K+'a'],-.52,si);J[K+'f']=lerp(J[K+'f'],-.95,si);J[K+'y']=lerp(J[K+'y'],-s*.3,si)}}
+  u.gzt-=dt;if(u.gzt<=0){u.gzt=kid?rnd(.6,1.9):rnd(1.2,3.6);u.gz=Math.random()<.45?[0,0]:[rnd(-.42,.42)*(kid?1.4:1),rnd(-.1,.13)]}J.yaw=u.gz[0]*(1-.5*G)+(u.lead||0);J.nod=u.gz[1]+(kid&&!S?-.14:0);J.tilt=Math.sin(t*.8+u.ph)*.03;
+  if(u.talk&&!eat&&G<.5){const q=Math.sin(t*3.1+u.ph),z=Math.sin(t*4.7+u.ph*2);J.Ra=-.42+.1*q;J.Rf=-1.25-.28*z;J.Ry=-.12+.2*q;J.nod+=.05*z;J.tilt+=.035*q;J.yaw*=.3}
+  let chew=0,lift=0;if(eat){u.bt+=dt/u.bp;if(u.bt>=1){u.bt=0;u.bk=u.cup&&Math.random()<.34?'sip':'bite';u.bp=u.bk==='sip'?rnd(3,4):rnd(3.2,5)}const b=u.bt,to=smooth(b/.13),up=smooth((b-.2)/.17)*(1-smooth((b-.5)/.17)),back=smooth((b-.66)/.14),K=u.bk==='sip'?'L':'R',s=K==='R'?1:-1;
+    for(const[Q,z]of[['R',1],['L',-1]]){J[Q+'a']=-.5;J[Q+'f']=-1.02;J[Q+'y']=-z*.32}const w=to*(1-back);J[K+'a']=lerp(lerp(-.5,-.7,w),-1.2,up);J[K+'f']=lerp(lerp(-1.02,-.72,w),-2.02,up);J[K+'y']=-s*lerp(.32,.62,up);J.nod=lerp(.16*w,K==='L'?-.1:.05,up);J.yaw*=1-w;J.lean+=.05*w;chew=u.bk==='bite'&&b>.5&&b<.95?1:0;lift=K==='L'?up:0}
+  u.lift=lift;u.fork.visible=eat&&u.bk==='bite';
+  react(u,J,dt);
+  if(u.box)for(const[K,s]of[['R',1],['L',-1]]){J[K+'a']=-.72;J[K+'f']=-.8;J[K+'y']=-s*.3}
+  u.hw=lerp(u.hw,u.hold?1:0,1-Math.exp(-dt*6));const hz=u.hold||u.hs||0;if(u.hold)u.hs=u.hold;
+  for(const[A,K,s]of[[u.L,'L',-1],[u.Ra,'R',1]]){const h=s===hz?u.hw:0,jl=u.judge&&s<0;if(!jl){A.a.rotation.x=lerp(A.a.rotation.x,lerp(J[K+'a'],kid?-.1:-.05,h),k);A.a.rotation.y=lerp(A.a.rotation.y,lerp(J[K+'y'],0,h),k);A.f.rotation.x=lerp(A.f.rotation.x,lerp(J[K+'f'],-.12,h),k)}A.a.rotation.z=lerp(A.a.rotation.z,s*lerp(.09,kid?1.42:.3,h),k)}
+  // turn about the hips, not the floor
+  const b=u.body;b.rotation.x=lerp(b.rotation.x,J.lean,k);b.rotation.z=lerp(b.rotation.z,J.roll,k2);b.rotation.y=lerp(b.rotation.y,J.twist,k);b.position.set(.9*Math.sin(b.rotation.z)+.028*(u.sh||0),.9*(1-Math.cos(b.rotation.x)),-.9*Math.sin(b.rotation.x));
+  const br=Math.sin(t*(kid?2.3:1.65)+u.ph);u.torso.scale.set(u.ts.x*(1+.006*br),u.ts.y,u.ts.z*(1+.02*br));
+  const H=u.head.rotation;H.y=lerp(H.y,clamp(J.yaw-b.rotation.y,-1.15,1.15),1-Math.exp(-dt*7));H.x=lerp(H.x,J.nod-b.rotation.x*.7,1-Math.exp(-dt*7));H.z=lerp(H.z,J.tilt-b.rotation.z*.8,k2);
+  u.hop=lerp(u.hop||0,J.hop,k);g.position.y=sc*(drop-.8)+(kid?.17*si:0)+u.hop;
+  u.blink-=dt;if(u.blink<-.13)u.blink=rnd()<.15?.12:rnd(1.6,5.5);const bl=u.blink<0,M=MOOD[u.mood]||MOOD.happy;for(const l of u.lids)l.rotation.x=lerp(l.rotation.x,bl&&M.lid<.3?.8:M.lid,bl?.8:k);for(const b of u.brows){b.g.position.y=lerp(b.g.position.y,b.y+M.up,k);b.g.rotation.z=lerp(b.g.rotation.z,b.s*M.tilt,k)}
+  for(const m in u.mouths){const o=u.mouths[m];o.visible=m===(u.talk&&M.mouth==='smile'&&Math.sin(t*11+u.ph)>.35?'shout':M.mouth);o.scale.y=chew?1+.14*Math.sin(t*10):1;if(m==='shout')o.scale.setScalar(u.talk&&M.mouth==='smile'?.55:1)}
+  if(u.skirt){u.skirt.rotation.x=lerp(u.skirt.rotation.x,-1.15*si,k);u.skirt.rotation.z=.05*G*Math.sin(TAU*c);u.skirt.scale.y=lerp(u.skirt.scale.y,1-.15*si,k)}}
