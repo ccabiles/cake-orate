@@ -41,7 +41,6 @@ A.play=n=>{if(!A.ctx||!A.sfx||A.ctx.state!=='running')return;const t=A.ctx.curre
   if(n==='cash'){A.hiss(t,.06,.3,3000,F);for(const[f,d]of[[1046,.07],[1568,.14],[2093,.2]])A.note(f,t+d,.5,.13,'triangle',F)}
   if(n==='ta')[523,659,784,1046].forEach((f,i)=>A.note(f,t+i*.1,.7,.13,'triangle',F));
   if(n==='no')A.note(220,t,.25,.16,'triangle',F).frequency.linearRampToValueAtTime(170,t+.2);
-  if(n==='eek'){const o=A.note(950,t,.34,.1,'triangle',F);o.frequency.linearRampToValueAtTime(1500,t+.09);o.frequency.linearRampToValueAtTime(1250,t+.3);A.note(1900,t+.02,.26,.03,'sine',F).frequency.linearRampToValueAtTime(2700,t+.12)}
   if(n==='tap')A.note(880,t,.05,.07,'sine',F)};
 A.birthday=()=>{if(!A.ctx||!A.sfx)return;const t=A.ctx.currentTime+.2,b=.42;let x=0;A.mus.gain.setTargetAtTime(.12,t,.1);for(const[n,l]of[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2]]){A.note(hz(n),t+x*b,l*b+.25,.2,'triangle',A.fx);A.note(hz(n-12),t+x*b,l*b+.2,.08,'sine',A.fx);x+=l}A.mus.gain.setTargetAtTime(.5,t+x*b+.5,.4)};
 A.plink=()=>{if(A.ctx&&A.sfx&&A.ctx.state==='running')A.note(rnd(900,1300),A.ctx.currentTime,.1,.05,'sine',A.fx)};

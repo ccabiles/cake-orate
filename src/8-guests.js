@@ -132,7 +132,7 @@ function roomView(){if(fest()&&Math.random()<.14)return{mood:'awe',move:'admire'
   if(n.length&&Math.random()<.3+n.length*.15)return{mood:n.length>2?'awe':'happy',move:'admire',s:NICE[pick(n)]};
   const r=pick(PLAIN);return{mood:r[0],move:r[1],s:r[2]}}
 const said=[];const roomTalk=()=>bubbles.filter(b=>b.room).length;
-function comment(p,r,life=3.4){feel(p,r.mood,r.move,r.move==='jump'?2.2:life);if(r.move==='jump')A.play('eek');if(r.s&&roomTalk()<1&&!said.includes(r.s)){bubble(p,r.s,life).room=1;said.push(r.s);if(said.length>3)said.shift()}}
+function comment(p,r,life=3.4){feel(p,r.mood,r.move,r.move==='jump'?2.2:life);if(r.move==='jump')if(r.s&&roomTalk()<1&&!said.includes(r.s)){bubble(p,r.s,life).room=1;said.push(r.s);if(said.length>3)said.shift()}}
 function firstLook(p,lead){if(p.v.type==='judge'){feel(p,condition()<1?'disgust':'unsure','look',2.6);return}const r=roomView();p.g.userData.rest=r.bad&&amiss().length>2?'unsure':'happy';p.look=rnd(5,10);if(lead)comment(p,r);else if(p.kid&&Math.random()<.5)setTimeout(()=>p.g.parent&&comment(p,kidView(r)),2600);else feel(p,r.mood,r.move==='jump'?'look':r.move,2.4)}
 // while inside: shriek when a rat comes close, and glance around or remark on the room now and then
 function notice(p,dt,mode){const g=p.g,u=g.userData;p.fright=(p.fright||0)-dt;if(g.position.z>4.6||p.y||p.v.type==='judge')return;
