@@ -100,7 +100,7 @@ const counter=new THREE.Group();shop.add(counter);
 const ctop=box(4.5,.05,.78,surf.marble,0,.925,0,counter);
 /* till */
 const till=new THREE.Group();
-{const t=till;t.position.set(.98,.95,-.05);t.rotation.y=Math.PI+.35;counter.add(t);const p=phy({color:'#b5204f',roughness:.3,clearcoat:.7});box(.3,.1,.26,p,0,.05,0,t);const u=box(.28,.14,.14,p,0,.16,-.05,t);u.rotation.x=-.3;box(.2,.06,.01,phy({color:'#fff1c8',roughness:.2}),0,.19,.03,t,false).rotation.x=-.3;for(let i=0;i<9;i++)mesh(cyl(.012,.012,.012,10),white,-.04+(i%3)*.04,.11,.05+(i/3|0)*.025,t,false)}
+{const t=till;t.position.set(1.26,.95,-.05);t.rotation.y=Math.PI+.35;counter.add(t);const p=phy({color:'#b5204f',roughness:.3,clearcoat:.7});box(.3,.1,.26,p,0,.05,0,t);const u=box(.28,.14,.14,p,0,.16,-.05,t);u.rotation.x=-.3;box(.2,.06,.01,phy({color:'#fff1c8',roughness:.2}),0,.19,.03,t,false).rotation.x=-.3;for(let i=0;i<9;i++)mesh(cyl(.012,.012,.012,10),white,-.04+(i%3)*.04,.11,.05+(i/3|0)*.025,t,false)}
 const caseG=new THREE.Group();counter.add(caseG);
 const SLOT=[[0,-.15,0],[-.43,-.15,0],[.43,-.15,0],[0,.19,.13],[-.43,.19,.13],[.43,.19,.13]].map(([x,z,h])=>V3(x,.965+h,z)).concat([1.015,.515,1.515].flatMap(y=>[-.18,.18].map(z=>V3(3.755,y,1.62+z))));
 const shelfM=std({roughness:.4}),glassM=phy({color:'#fff',transparent:true,opacity:.09,roughness:.02,clearcoat:1,depthWrite:false}),trimM=std({envMapIntensity:2,color:'#d9a94a',metalness:.85,roughness:.3,emissive:'#8a5f1c',emissiveIntensity:.55});

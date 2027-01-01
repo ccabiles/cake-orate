@@ -26,14 +26,33 @@ function guestShot(){const L=folk.filter(p=>p.g.parent&&!p.acts[0]?.go&&!p.acts[
   return null}
 function openTo(h,c,p){const dir=c.clone().sub(h),len=dir.length();sightR.set(h,dir.normalize());sightR.near=.2;sightR.far=len+.28;return!sightR.intersectObjects([shop,guestG,patioG,upG],true).some(q=>{if(q.object.material.transparent||!shown(q.object))return false;for(let o=q.object;o;o=o.parent)if(o===p.g)return false;return true})}
 function nextShot(as){for(let i=0;i<LULLORD.length;i++){const k=LULLORD[lull.i++%LULLORD.length],s=LULL[k](as);if(s){s.k=k;s.t=0;return s}}return LULL.room()}
-function startLull(){if(lull||station!=='counter'||dialogOpen()||cutScene||ph)return;A.play('tap');shutSay();lull={i:0,cur:null,wait:.7,v0:view,t:0};$('ui').classList.add('lull');const e=$('lull');e.hidden=false;e.classList.remove('q');e.focus({preventScroll:true});veil(850);navigator.wakeLock?.request('screen').then(l=>{if(lull)lull.lock=l;else l.release()}).catch(()=>{})}
-function endLull(){if(!lull)return;const l=lull;lull=null;l.lock?.release().catch(()=>{});$('ui').classList.remove('lull');$('lull').hidden=true;if(station==='counter')setView(l.v0);C.snap=true;veil(120);refreshTray();$('sit').focus({preventScroll:true})}
-function stepLull(dt){if(!lull)return;if(station!=='counter'||dialogOpen()||cutScene||ph){endLull();return}lull.t+=dt;if(lull.t>4.5)$('lull').classList.add('q');const s=lull.cur;
+function startLull(){if(lull||station!=='counter'||dialogOpen()||cutScene||ph)return;(S.taught??={}).sit=1;save();A.play('tap');shutSay();lull={i:0,cur:null,wait:.7,v0:view,t:0,at:performance.now()};$('ui').classList.add('lull');const e=$('lull');e.hidden=false;e.classList.remove('q');e.focus({preventScroll:true});veil(850);navigator.wakeLock?.request('screen').then(l=>{if(lull)lull.lock=l;else l.release()}).catch(()=>{})}
+function endLull(){if(!lull)return;const l=lull;lull=null;l.lock?.release().catch(()=>{});$('ui').classList.remove('lull');$('lull').hidden=true;if(station==='counter')setView(l.v0);C.snap=true;veil(120);refreshTray()}
+function stepLull(dt){stepChair(dt);if(!lull)return;if(station!=='counter'||dialogOpen()||cutScene||ph){endLull();return}lull.t+=dt;if(lull.t>4.5)$('lull').classList.add('q');const s=lull.cur;
   if(lull.wait>0){lull.wait-=dt;if(lull.wait<=0){const n=nextShot(innerWidth/innerHeight);lull.cur=n;if(view!==n.v){view=n.v;drawViews()}}}
   // cut away early when the guest gets up, or when somebody is about to walk into the camera
   else if(s.t>s.d-.7||s.t>.8&&(s.p&&(!s.p.g.parent||s.p.g.position.distanceTo(s.at)>.3)||cam.position.y-ZY[s.v]<2&&folk.some(q=>q.g.parent&&Math.abs(q.g.position.y-ZY[s.v])<1&&Math.hypot(q.g.position.x-cam.position.x,q.g.position.z-cam.position.z)<.45))){lull.wait=.7;veil(850)}if(s)s.t+=dt}
 // the camera for the shot on screen: a slow, even glide
 function lullCam(as,hf){const s=lull.cur,k=calm?.5:clamp(s.t/s.d),L=s.a.map((a,i)=>lerp(a,s.b[i],k));aimAt(...L);G.fov=hf(s.fov[as<1?0:1]);return!!s.out}
-const sitRow='<div class="li t"><div><b>Sit back</b><span>Put your feet up and watch the shop drift by. Nobody gets impatient meanwhile.</span></div><button id="sitb">Watch</button></div>',sitTap=()=>{close();go('counter');setTimeout(startLull,60)};
-$('sit').onclick=startLull;$('lull').onclick=()=>{if(lull&&lull.t>.35){A.play('tap');endLull()}};
-addEventListener('keydown',e=>{if(!lull||e.repeat||['Shift','Control','Alt','Meta'].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();if(lull.t>.35)endLull()},true);
+/* the way in: a little armchair that lives on the counter, next to the register. Tap it to sit back */
+const restG=new THREE.Group();restG.position.set(.87,.95,-.13);restG.rotation.y=Math.PI+.2;shop.add(restG);const chairB=new THREE.Group();restG.add(chairB);
+{const g=chairB,vel=kept(()=>phy({color:'#e0718f',roughness:.78,sheen:1,sheenRoughness:.4,sheenColor:new THREE.Color('#ffd3de')})),deep=kept(()=>phy({color:'#c9557a',roughness:.8,sheen:1,sheenRoughness:.4,sheenColor:new THREE.Color('#ffc4d4')})),cream=kept(()=>std({color:'#fff1dc',roughness:.95})),
+  // a soft block: rounded corners, a little puffed
+  soft=(w,h,d,r,m,x,y,z,rx=0)=>{const s=new THREE.Shape(),a=w/2-r,b=h/2-r;s.moveTo(-a,-h/2);s.lineTo(a,-h/2);s.absarc(a,-b,r,-Math.PI/2,0);s.absarc(a,b,r,0,Math.PI/2);s.absarc(-a,b,r,Math.PI/2,Math.PI);s.absarc(-a,-b,r,Math.PI,Math.PI*1.5);const e=Math.min(r*.55,d*.4),q=new THREE.ExtrudeGeometry(s,{depth:d-2*e,bevelEnabled:true,bevelThickness:e,bevelSize:e,bevelOffset:-e,bevelSegments:5,curveSegments:10});q.translate(0,0,-(d-2*e)/2);const o=mesh(q,m,x,y,z,g);o.rotation.x=rx;return o};
+  for(const[x,z]of[[-.075,.065],[.075,.065],[-.075,-.06],[.075,-.06]]){const l=mesh(cyl(.011,.007,.035,12),surf.walnut,x,.0175,z,g);l.rotation.set(z>0?-.12:.12,0,x>0?.12:-.12)}
+  soft(.19,.055,.165,.02,deep,0,.06,0);soft(.135,.045,.14,.02,vel,0,.1,.018);soft(.185,.17,.05,.055,vel,0,.17,-.07,-.14);
+  for(const x of[-1,1]){soft(.045,.1,.155,.02,vel,x*.088,.095,.008);const r=mesh(new THREE.CapsuleGeometry(.0245,.115,8,18),vel,x*.089,.147,.008,g);r.rotation.x=Math.PI/2;mesh(sph(.0085,12,9),brass,x*.089,.147,.0905,g,false).scale.z=.4}
+  for(const[x,y]of[[-.045,.2],[0,.2],[.045,.2],[-.023,.165],[.023,.165]])mesh(sph(.0052,10,8),deep,x,y,-.0435-(y-.17)*.14,g,false).scale.z=.5;
+  const pil=soft(.07,.07,.03,.02,cream,.022,.15,-.012,-.3);pil.rotation.z=.35;const ht=mesh(sph(.011,12,9),std({color:'#b5204f',roughness:.8}),.022,.151,.006,g,false);ht.scale.z=.4;
+  // a knitted throw over one arm
+  const th=box(.056,.004,.075,cream,-.089,.1735,.01,g);box(.004,.06,.075,cream,-.1165,.144,.01,g);for(let i=0;i<6;i++)box(.003,.014,.004,cream,-.1165,.108,-.021+i*.0125,g,false)}
+const chairAt=V3(.87,1.06,-.13);
+function chairHit(r){return!view&&!lull&&r.ray.distanceToPoint(chairAt)<.155}
+function chairBox(){let l=1e9,t=1e9,r=-1e9,b=-1e9;for(const x of[-.12,.12])for(const y of[.95,1.2]){_v.set(chairAt.x+x,y,chairAt.z).project(cam);const X=(_v.x+1)/2*innerWidth,Y=(1-_v.y)/2*innerHeight;l=Math.min(l,X);r=Math.max(r,X);t=Math.min(t,Y);b=Math.max(b,Y)}return[l,t,r,b,60]}
+// until it has been used once, it gives a small hop now and then, and it is introduced once in words
+let hopT=0;function stepChair(dt){const on=station==='counter'&&!view&&!lull&&!S.taught?.sit;if(!on||calm){chairB.position.y=0;chairB.rotation.z=0}else{hopT=(hopT+dt)%5;const k=hopT<.9?hopT/.9:0;chairB.position.y=Math.abs(Math.sin(k*TAU))*.022*(1-k);chairB.rotation.z=Math.sin(k*TAU*1.5)*.07*(1-k)}
+  if(!on||S.taught?.chair||GUIDE[S.guide]||dialogOpen()||cutScene||ph||opened||$('toast').style.opacity==='1'){stepChair.t=0;return}stepChair.t=(stepChair.t||0)+dt;if(stepChair.t>1.6){(S.taught??={}).chair=1;save();hopT=0;toast('Tap the little armchair by the register to sit back and watch your shop',6500)}}
+const sitRow='<div class="li t"><div><b>Sit back</b><span>Watch the shop drift by. You can also tap the little armchair by the register.</span></div><button id="sitb">Watch</button></div>',sitTap=()=>{close();go('counter');setTimeout(startLull,60)};
+// the tap that opened the view can end on top of it, so only a touch that also began here counts
+$('lull').onpointerdown=()=>{if(lull)lull.down=1};$('lull').onclick=()=>{if(lull?.down){A.play('tap');endLull()}};
+addEventListener('keydown',e=>{if(!lull||e.repeat||['Shift','Control','Alt','Meta'].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();if(performance.now()-lull.at>350)endLull()},true);
