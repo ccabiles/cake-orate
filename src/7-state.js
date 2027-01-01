@@ -13,8 +13,8 @@ const byId=id=>S.book.find(b=>b.id===id),usd=n=>'$'+(Math.round(n*100)/100).toLo
 const MARK=[['Bargain',.8],['Fair price',1],['Premium',1.3]];
 const priceOf=b=>Math.max(3,Math.round([16,30,48][b.tiers-1]*[.8,1,1.25][b.size]*[.85,.93,1][(b.layers||3)-1]*(.55+b.appeal)*(.7+1.8*b.pop/100)*MARK[b.mark][1]*(1+.06*sk('trade'))*(S.up.chand?1.06:1)*(1+fx('price'))*(.82+.18*condition())+b.cost*.6));
 const sliceOf=b=>Math.max(2,Math.ceil(priceOf(b)/8*1.5));
-// every dollar in or out goes in the register: sale, cake (ingredients), shop (repairs and design), prize
-function pay(n,kind='prize',what='',who=''){const sale=kind==='sale',was=S.money;S.money=Math.round(Math.max(0,S.money+n)*100)/100;n=Math.round((S.money-was)*100)/100;if(n){S.log.unshift({d:S.day,k:kind,n,what,who});S.log.length=Math.min(S.log.length,400);const t=S.days[S.day]??={sale:0,cake:0,shop:0,prize:0};t[kind]+=n}if(n>0){if(sale)S.week.e+=n;S.st.earned+=n;if(sale)S.st.todayE+=n}$('money').textContent=usd(Math.round(S.money));save()}
+// every dollar in or out goes in the register: sale, cake (ingredients), shop (repairs and design), bill (weekly), prize
+function pay(n,kind='prize',what='',who=''){const sale=kind==='sale',was=S.money;S.money=Math.round(Math.max(0,S.money+n)*100)/100;n=Math.round((S.money-was)*100)/100;if(n){S.log.unshift({d:S.day,k:kind,n,what,who});S.log.length=Math.min(S.log.length,400);const t=S.days[S.day]??={sale:0,cake:0,shop:0,prize:0};t[kind]=(t[kind]||0)+n}if(n>0){if(sale)S.week.e+=n;S.st.earned+=n;if(sale)S.st.todayE+=n}$('money').textContent=usd(Math.round(S.money));save()}
 const canRise=()=>S.lv<TOP&&S.xp>=needXP(S.lv+1)&&S.lvSold>=GOAL(S.lv)[0];
 function gain(x){S.xp+=Math.round(x);if(canRise()){S.lv++;S.lvSold=0;S.sp++;for(const[l,g,k,,o]of OPENS)if(l===S.lv&&g!=='more'&&(S.keep||0)<o)S.fresh[g+':'+k]=1;levelCard(S.lv)}drawLevel();save()}
 /* ---------- featured cakes: the menu has to be big enough first ---------- */
