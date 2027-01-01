@@ -11,14 +11,14 @@ const inDoor=()=>[act.go(1.6,6.3),act.f(()=>{A.play('bell')}),act.go(1.6,4.9),ac
 const leave=(p,d=0)=>[act.wait(d),act.go(1.35,2.9),act.go(1.6,4.9),act.go(1.6,6.5),act.go(rnd()<.5?4.8:-5,7.3),act.f(()=>{p.g.removeFromParent();p.g.traverse(o=>{if(o.geometry&&!o.isInstancedMesh)o.geometry.dispose()});folk.splice(folk.indexOf(p),1)})];
 const freeTable=()=>{for(let i=0;i<seats.length;i+=2)if(!seats[i].who&&!seats[i+1].who)return i;return-1};
 const stocked=()=>S.case.filter(Boolean).map(c=>({c,b:byId(c.id)}));
-function rollVisit(){const t=freeTable(),n=S.st.served;if(levelOf(S.xp)>=3&&n>=S.st.nextJudge&&!visits.some(v=>v.type==='judge'))return{type:'judge'};const r=Math.random();
+function rollVisit(){const t=freeTable(),n=S.st.served;if(!lock('more','judge')&&n>=S.st.nextJudge&&!visits.some(v=>v.type==='judge'))return{type:'judge'};const r=Math.random();
   if(S.up.party&&r<.15&&t>=0)return{type:'party',table:t,bday:Math.random()<.65};if(r<.3&&t>=0)return{type:'date',table:t};if(r<.45&&S.up.deliv)return{type:'deliv'};if(r<.68)return{type:'take'};return{type:'solo',table:t}}
 function spawn(force){const v=force||rollVisit();if(v.table===undefined||v.table<0)v.table=-1;
   const n=v.type==='date'?2:v.type==='party'?4:1;v.folk=Array.from({length:n},()=>newFolk(v,v.type));v.name=v.folk[0].name;
   if(v.table>=0){seats[v.table].who=v;if(n>1)seats[v.table+1].who=v}
-  const all=Object.keys(WANT);v.likes=[pick(all),pick(all)];v.dis=pick(all.filter(x=>!v.likes.includes(x)&&x!=='birthday'&&x!=='tall'));v.whole=v.type==='party'||v.type==='deliv'||(v.type==='take'&&Math.random()<(stocked().some(x=>x.c.left===8)?.6:.08));
+  const all=Object.keys(WANT).filter(canMake);v.likes=[pick(all),pick(all)];v.dis=pick(all.filter(x=>!v.likes.includes(x)&&x!=='birthday'&&x!=='tall'));v.whole=v.type==='party'||v.type==='deliv'||(v.type==='take'&&Math.random()<(stocked().some(x=>x.c.left===8)?.6:.08));
   if(v.type==='judge')v.say='Good day. I am the cake judge. Please carry on while I taste.';else{
-    const[st,tag]=pick(STORY[v.bday?'bday':v.type]);v.likes[0]=tag;if(v.dis===tag)v.dis='floral'===tag?'sprinkles':'floral';const guest=v.folk[1]?.name;v.star=guest;
+    const[st,tag]=pick(STORY[v.bday?'bday':v.type].filter(x=>canMake(x[1])));v.likes[0]=tag;if(v.dis===tag)v.dis='floral'===tag?'sprinkles':'floral';const guest=v.folk[1]?.name;v.star=guest;
     const inS=stocked().filter(x=>!v.whole||x.c.left===8),have=new Set(inS.flatMap(x=>x.b.tags));
     // popular cakes are asked for by name
     const fans=inS.map(x=>({...x,w:(x.b.pop/100)**2})),sum=fans.reduce((a,x)=>a+x.w,0);let want=tag;if(!v.bday){if(Math.random()<Math.min(.62,sum*.55)){let r=Math.random()*sum;for(const x of fans)if((r-=x.w)<=0){v.named=x.b.id;break}}else if(!have.has(want)&&have.size&&Math.random()<.65)want=pick([...have].filter(x=>x!=='birthday'))||tag}
@@ -37,7 +37,7 @@ function serve(k){const v=queue[0],c=S.case[k];if(!c)return;const b=byId(c.id);i
   if(b.crumby&&Math.random()<.5){bubble(v.folk[0],pick(['It looks a bit crumby. Do you have anything nicer?','Oh. Is that the only cake?','It is very plain, isn’t it?']),3);A.play('no');v.pat=Math.min(v.pat,v.max*.4);if((v.no=(v.no||0)+1)>1)sendOff(v);return}
   if(b.mark===2&&!v.named&&b.pop<60&&Math.random()<.35||!ok&&b.appeal<.45&&!b.crumby){bubble(v.folk[0],b.mark===2?'That is a bit pricey for me.':'That is not quite what I am after.',2.6);A.play('no');v.pat=Math.min(v.pat,v.max*.4);if((v.no=(v.no||0)+1)>1)sendOff(v);return}
   let p=v.whole?priceOf(b):sliceOf(b);if(ok)p=Math.round(p*(S.trend.some(t=>b.tags.includes(t))?1.25:1.08));else p=Math.round(p*.75);if(v.type==='deliv')p+=5;if(v.type==='party')p+=8;
-  pay(p,'sale',b.name,v.name);gain(v.whole?12:6);A.play('cash');const s=S.st;s.served++;s.sold++;v.whole?s.whole++:s.slices++;s.todayS[b.name]=(s.todayS[b.name]||0)+1;b.sold++;b.earned+=p;b.pop=clamp(b.pop+(ok?2.2+.5*sk('fame'):.3)+(b.mark?0:1),0,100);if(v.type==='date')s.dates++;if(v.type==='deliv')s.deliveries++;if(v.type==='party'){s.parties++;if(v.bday)s.birthdays++}
+  pay(p,'sale',b.name,v.name);if(!b.crumby&&GOAL(S.lv)[1]({...b,layers:b.layers||3}))S.lvSold++;gain(v.whole?12:6);A.play('cash');const s=S.st;s.served++;s.sold++;v.whole?s.whole++:s.slices++;s.todayS[b.name]=(s.todayS[b.name]||0)+1;b.sold++;b.earned+=p;b.pop=clamp(b.pop+(ok?2.2+.5*sk('fame'):.3)+(b.mark?0:1),0,100);if(v.type==='date')s.dates++;if(v.type==='deliv')s.deliveries++;if(v.type==='party'){s.parties++;if(v.bday)s.birthdays++}
   const from=SLOT[k].clone(),data=DATA.get(b.id);if(v.whole)c.left=0;else c.left--;if(c.left<=0)S.case[k]=null;rebuildCase(k);floatText('+'+usd(p),from);fly(v.whole&&v.type!=='party'?giftBox():sliceObj(b,data,v.whole),from,v.folk[0]);
   eatOrGo(v,b,data);dropOut(v);checkMiles();drawMenuNow();if(!stocked().length)toast('The case is empty. Bake again from the cake book, or make something new',4200)}
 function sliceObj(b,data,whole){const c=Cake.from(data,0),g=new THREE.Group(),k=.105*SIZES[b.size][1];if(!whole){c.cut(66,12,true);c.group.position.z=.5;const i=new THREE.Group();i.add(c.group);i.scale.setScalar(k*1.1);i.position.y=.012;g.add(i)}else{const st=makeStand(b.stand,b.tiers);c.group.position.y=STANDS[b.stand][2];const i=new THREE.Group();i.add(st,c.group);i.scale.setScalar(k);g.add(i);g.userData.cake=c}

@@ -132,5 +132,5 @@ function judge(c){const cnt={};let cost=[5,10,16][c.spec.tiers-1]*(.7+.1*c.ly);c
   if(cov>.4&&(hsl.h>.9||hsl.h<.03)&&hsl.s>.25&&hsl.l>.3)tags.push('pink');
   if(size>1)tags.push('tall');
   if(q(['candle'],1))tags.push('birthday');
-  if(q(['pearls','gold'],12))tags.push('elegant');
+  if(cnt.crown||q(['pearls','gold'],12))tags.push('elegant');
   return{cost:Math.round(cost*100)/100,scores:sc,appeal,tags}}

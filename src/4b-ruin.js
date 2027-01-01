@@ -30,13 +30,36 @@ let fl=1;function stepRuin(dt,t){
   if(ruin.rats.visible)for(const r of RATS){const u=r.userData;if(u.hide>0){u.hide-=dt;r.visible=false;if(u.hide<=0){r.position.set(3.7,0,rnd(1,4));r.visible=true}continue}if(u.wait>0){u.wait-=dt;r.rotation.x=Math.sin(t*9)*.03;if(u.wait<=0){u.x=rnd(-1.7,3);u.z=rnd(.75,4.6);if(u.run){u.x=3.9}}}else{const dx=u.x-r.position.x,dz=u.z-r.position.z,d=Math.hypot(dx,dz),s=(u.run?3.4:1.5)*dt;if(d<s){if(u.run){u.run=0;u.hide=rnd(8,16)}u.wait=rnd(.6,3.5)}else{r.position.x+=dx/d*s;r.position.z+=dz/d*s;r.rotation.y=turn(r.rotation.y,Math.atan2(dx,dz),1-Math.exp(-dt*12));r.position.y=Math.abs(Math.sin(t*26))*.008}}}
   fl=ruin.lights.visible?(Math.sin(t*3.1)+Math.sin(t*7.7)>1.25?.25:1):1;if(S){const L=OPT.light[S.style.light][3].lamp;lamps[0].intensity=ruin.lights.visible?L*.45:L;lamps[1].intensity=(ruin.lights.visible?.7:1)*L*fl}}
 /* ---------- growth: levels, unlocks, repairs, upgrades, skills ---------- */
-const needXP=n=>Math.round(40*Math.pow(n-1,1.6)/5)*5,levelOf=x=>{let n=1;while(n<20&&x>=needXP(n+1))n++;return n};
-// level at which each decorating option opens (anything missing is there from the start)
-const LV={shape:{square:2,heart:3},tiers:{2:3,3:5},layers:{2:2,3:3},size:{2:4},flavor:{2:2,4:3,3:4,5:5},frost:{whipped:2,fondant:4,ganache:5},style:{comb:2,ombre:3},tool:{drip:2,write:3},stand:{1:2,3:3,4:5},item:{star:2,rope:3,leafp:4,pearls:3,coco:2,gold:5,raspberry:2,blueberry:2,cookie:2,lemon:3,mint:3,curl:3,daisy:3,macaron:4,rose:4}};
-const NEWS={2:'A second sponge layer, drips, whipped frosting, square cakes, strawberry sponge, raspberries, blueberries and cookies',3:'A third sponge layer, two tiers, heart cakes, ombré, icing messages, lemon, daisies and pearls. You can now buy seating, and the cake judge starts to visit',4:'Roses, macarons, fondant, large cakes and red velvet. You can now buy a delivery bike and party service',5:'Three tiers, ganache, gold leaf, matcha and the glass stand. You can now open up the dining room',6:'More guests, and room for a third and fourth table'};
+// Twenty levels. Each needs a little more experience than the last, and a few cakes sold while on that level.
+const TOP=20,needXP=n=>(n-1)*(60+12*(n-2)),oldLevel=x=>{let n=1;while(n<20&&x>=Math.round(40*Math.pow(n,1.6)/5)*5)n++;return n};
+// [cakes to sell before leaving the level, which cakes count, wording]
+const GOAL=n=>({1:[5,b=>b.layers===1&&b.tiers===1,'one-layer'],2:[5,b=>b.layers>1,'two-layer'],6:[5,b=>b.tiers>1,'two-tier'],8:[5,b=>b.layers>2,'three-layer'],13:[5,b=>b.tiers>2,'three-tier']})[n]||[Math.min(12,4+Math.ceil(n/2)),()=>true,''];
+const goalText=n=>{const g=GOAL(n);return`Sell your ${g[2]?g[2]+' ':''}cakes to ${g[0]} customers`};
+// what opens at each level: [level, group, key, name, level it opened at before there were 20]
+const OPENS=[[2,'layers',2,'a second sponge layer',2],[2,'tool','drip','drips',2],[2,'item','raspberry','raspberries',2],
+ [3,'shape','square','square cakes',2],[3,'item','star','star piping',2],[3,'style','comb','the combed finish',2],[3,'item','cookie','cookies',2],
+ [4,'frost','whipped','whipped frosting',2],[4,'flavor',2,'strawberry sponge',2],[4,'item','blueberry','blueberries',2],[4,'more','judge','visits from the cake judge',3],
+ [5,'shape','heart','heart cakes',3],[5,'item','daisy','daisies',3],[5,'item','lemon','lemon slices',3],
+ [6,'tiers',2,'two tiers',3],[6,'stand',1,'the pink scallop stand',2],
+ [7,'tool','write','icing messages',3],[7,'item','mint','mint leaves',3],[7,'item','coco','coconut',2],
+ [8,'layers',3,'a third sponge layer',3],[8,'item','pearls','pearls',3],
+ [9,'style','ombre','the ombré finish',3],[9,'item','rope','rope piping',3],
+ [10,'size',2,'large cakes',4],[10,'flavor',3,'red velvet sponge',4],
+ [11,'item','rose','roses',4],[12,'frost','fondant','fondant',4],[12,'item','curl','chocolate curls',3],
+ [13,'tiers',3,'three tiers',5],[14,'item','macaron','macarons',4],[14,'flavor',4,'lemon sponge',3],
+ [15,'frost','ganache','glossy ganache',5],[15,'stand',3,'the wood slice stand',3],[16,'item','leafp','ruffle piping',4],
+ [17,'flavor',5,'matcha sponge',5],[17,'more','rival','rival cake shops, once your shop is repaired and the dining room is open',7],
+ [18,'stand',4,'the glass stand',5],[19,'item','gold','gold leaf',5],[20,'item','crown','the gold crown, for the finest cakes in town',99]];
+const LV={};for(const[l,g,k,,o]of OPENS)(LV[g]??={})[k]=[l,o];
+// 0 when open, otherwise the level it opens at. S.keep is the level a shop had under the old, shorter climb, so nothing it had gets locked again
+const lock=(g,k)=>{const e=LV[g]?.[k];return!e||S.lv>=e[0]||(S.keep||0)>=e[1]?0:e[0]};
+const canMake=t=>t==='floral'?!lock('item','daisy')||!lock('item','rose'):t==='elegant'?!lock('item','pearls')||!lock('item','gold'):t==='tall'?!lock('tiers',2):true;
+const upLock=u=>S.lv>=u[4]||(S.keep||0)>=u[6]?0:u[4];
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const newsOf=n=>{const a=OPENS.filter(x=>x[0]===n).map(x=>x[3]),u=UPS.filter(x=>x[4]===n).map(x=>x[1].toLowerCase());return[a.length?'New: '+list(a)+'.':'',u.length?'Upgrades you can buy: '+list(u)+'.':''].filter(Boolean).join(' ')};
 // [id, name, what it does, cost, level, needs]
-const UPS=[['leak','Mend the leaking roof','No more drips in the shop',15,1],['rats','Catch the rats','Seals the holes they come through',25,1],['case2','Second cake place','Show two cakes at once',20,1],['walls','Plaster the walls','Covers the holes. You can then choose a wall style',35,1],['lights','Fix the lights','No more flickering',25,2],['floor','Repair the floor','You can then choose a floor style',45,2],['case3','Third cake place','Show three cakes at once',45,2,'case2'],['front','Restore the shop front','Takes the boards off. You can then choose front and awning colors',70,2],
-  ['table1','First table for two','Guests can eat in, and couples come on dates',80,3],['case6','Full display case','Six places behind glass',130,3,'case3'],['table2','Second table','Room for more guests',110,4,'table1'],['deliv','Delivery bike','Phone orders come in, and pay a little extra',120,4],['party','Party service','Groups come to celebrate, and birthdays need candles',100,4,'table1'],['room','Open up the dining room','Takes out the old wall for a bigger shop',300,5,'table2'],['table3','Third table','In the new dining room',150,6,'room'],['table4','Fourth table','In the new dining room',180,6,'table3']];
+const UPS=[['leak','Mend the leaking roof','No more drips in the shop',15,1,null,1],['rats','Catch the rats','Seals the holes they come through',25,1,null,1],['case2','Second cake place','Show two cakes at once',20,2,null,1],['walls','Plaster the walls','Covers the holes. You can then choose a wall style',35,2,null,1],['lights','Fix the lights','No more flickering',25,3,null,2],['floor','Repair the floor','You can then choose a floor style',45,4,null,2],['case3','Third cake place','Show three cakes at once',45,4,'case2',2],['front','Restore the shop front','Takes the boards off. You can then choose front and awning colors',70,5,null,2],
+  ['table1','First table for two','Guests can eat in, and couples come on dates',80,5,null,3],['case6','Full display case','Six places behind glass',130,7,'case3',3],['table2','Second table','Room for more guests',110,10,'table1',4],['deliv','Delivery bike','Phone orders come in, and pay a little extra',120,8,null,4],['party','Party service','Groups come to celebrate, and birthdays need candles',100,9,'table1',4],['room','Open up the dining room','Takes out the old wall for a bigger shop',300,14,'table2',5],['table3','Third table','In the new dining room',150,15,'room',6],['table4','Fourth table','In the new dining room',180,16,'table3',6]];
 const SKILLS=[['charm','Charm','Guests wait 30% longer'],['trade','Good trader','Prices rise by 6%'],['fame','Word of mouth','Popularity grows 25% faster'],['thrift','Thrifty baker','Ingredients cost 15% less']];
 const FAULTS=['leak','rats','walls','lights','floor','front'];
 const condition=()=>FAULTS.filter(k=>S.up[k]).length/FAULTS.length,sk=k=>S.skill[k]||0,tablesN=()=>[1,2,3,4].filter(n=>S.up['table'+n]).length,capN=()=>S.up.case6?6:S.up.case3?3:S.up.case2?2:1;
