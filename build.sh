@@ -1,0 +1,1 @@
+cat src/0-head.html src/1-*.js src/2-*.js src/3-*.js src/4-shop.js src/4b-ruin.js src/5-*.js src/6-*.js src/7-*.js src/8-*.js src/9-*.js > index.html; printf '</script>\n</body>\n</html>\n' >> index.html; wc -c index.html
