@@ -1,5 +1,5 @@
 /* ---------- saved game ---------- */
-const FRESH=()=>({v:1,money:0,xp:0,lv:1,lvSold:0,keep:0,sp:0,buzz:4,tune:0,week:{e:0,n:0,good:0,bad:0,made:0,miss:0,buzz:4},lastWeek:null,rival:null,rate:{v:0,n:0},bugs:1,beaten:0,special:null,recs:[],drinks:{on:false,off:[]},up:{},skill:{},day:1,book:[],case:[null,null,null,null,null,null],trend:['chocolate','pink'],owned:{},notes:[],log:[],days:{},done:{},
+const FRESH=()=>({v:1,money:0,xp:0,lv:1,lvSold:0,keep:0,sp:0,buzz:4,tune:0,week:{e:0,n:0,good:0,bad:0,made:0,miss:0,buzz:4},lastWeek:null,rival:null,rate:{v:0,n:0},bugs:1,furn:1,beaten:0,special:null,recs:[],drinks:{on:false,off:[]},up:{},skill:{},day:1,book:[],case:[null,null,null,null,null,null],trend:['chocolate','pink'],owned:{},notes:[],log:[],days:{},done:{},
   st:{sold:0,slices:0,whole:0,earned:0,made:0,parties:0,birthdays:0,dates:0,deliveries:0,happy:0,judge:0,judged:0,best:0,tall:0,msg:0,kinds:0,styled:{},served:0,nextJudge:8,rats:0,drinks:0,todayE:0,todayS:{}},
   style:{name:'Buttercream Lane',menuTitle:'Our cakes',light:3,walls:0,floor:0,counter:0,tables:0,chairs:0,seats:0,display:0,menu:0,facade:0,awning:0},music:true,sfx:true,live:true,guide:0,fresh:{},regs:[],fested:{},season:true});
 let S=FRESH();
@@ -47,13 +47,15 @@ const LOVE=['I could eat this every day. I love {w}.','This {f} sponge is so sof
 // code: [what was liked, what was not, what a guest says about it, how to do better]
 const WHY={look:['the decorating'],sponge:['the sponge','the sponge flavor','',`Offer a few different sponges. Tastes differ.`],decor:['the look of the shop'],odd:['the yucky cakes'],
   drink:['the drinks','the drinks','','Poor drinks put guests off. Switch them off under Drinks, or buy better ones.'],
+  wobble:['','the wobbly tables',['The table wobbles every time I lift my fork.','My chair has one short leg.'],'Sturdier tables and chairs would help. Look under Grow.'],
+  hot:['the cool air','the summer heat',['It is so warm in here!','I am melting faster than the frosting.'],'Cool the shop down. Look for a fan under Grow.'],
   yuck:['','yucky ingredients','','Leave out the ingredients marked Yucky, unless an odd guest asks for them.'],
   patchy:['','patchy frosting',['The frosting is a bit patchy.','I can see sponge through the frosting.'],'Spread frosting into the bare spots, or tap Coat all.'],
   bunched:['','toppings bunched on one side',['The toppings have all slid to one side.','One side got all the toppings!'],'Space toppings out, or tap Ring. A neat curve or a close little cluster looks good too.'],
   plain:['','plain decoration',['It looked a little plain.','I would add more decoration.'],'Add a piped border and a few more toppings.'],
   stand:['','shabby cake stands','','A nicer stand makes a better first impression.'],
   leak:['','drips from the roof',['A drip landed on my head, though.']],rats:['','the rats',['Was that a rat under the counter?'],'Catch the rats. It is under Grow, in Shop.'],flies:['','the flies',['A fly landed on my fork.'],'Hang up fly paper. It is under Grow, in Shop.'],roach:['','the cockroaches',['Something with six legs ran past my plate.'],'Call pest control. It is under Grow, in Shop.'],walls:['','holes in the walls',['Mind the holes in those walls.']],lights:['','flickering lights',['The lights keep flickering.']],floor:['','the broken floor',['I nearly tripped on that floor.']]};
-const whyIs=(k,bad)=>k.startsWith('t_')?WANT[k.slice(2)]?.[1]:WHY[k]?.[bad?1:0],okWhy=k=>typeof k==='string'&&(Object.hasOwn(WHY,k)||k.startsWith('t_')&&Object.hasOwn(WANT,k.slice(2)));
+const whyIs=(k,bad)=>k.startsWith('u_')?upName(k.slice(2)):k.startsWith('t_')?WANT[k.slice(2)]?.[1]:WHY[k]?.[bad?1:0],okWhy=k=>typeof k==='string'&&(k.startsWith('u_')&&Object.hasOwn(UPG,k.slice(2))||Object.hasOwn(WHY,k)||k.startsWith('t_')&&Object.hasOwn(WANT,k.slice(2)));
 const SHABBY={[NAPKIN]:'A napkin is a funny sort of cake stand.',[PLATE]:'Careful, that plate is broken!'};
 // beginners are judged gently
 const soft=()=>S.lv<2?.4:S.lv<4?.7:1;
@@ -66,7 +68,7 @@ function opinion(b,likes,dis,away){const up=[],dn=[],Y=b.yuck||[],f=FLAVORS[b.fl
   if(SHABBY[b.stand]&&!b.crumby&&Math.random()<.5)no('stand',.04*soft(),SHABBY[b.stand]);
   if(!Y.length){const r=Math.random();if(r<.1)no('sponge',.06,`${f[0].toUpperCase()+f.slice(1)} sponge is not really my thing.`);else if(r<.3){up.push('sponge');l+=.03}}
   const low=Object.entries(b.scores).filter(x=>x[0]!=='Balance').sort((x,y)=>x[1]-y[1])[0];if(!tip){tip=low[1]>.8?'Lovely work all round.':{Frosting:'It could use more frosting.',Decoration:'I would add more decoration.',Variety:'A little more variety on top would help.'}[low[0]];if(l<.48&&low[1]<=.8)dn.push('plain')}
-  let end='';if(!away){const bad=amiss().filter(k=>WHY[k]&&(k!=='flies'||!S.up.glass||Math.random()<.35));if(bad.length){if(Math.random()<.5){const k=pick(bad);end=' '+WHY[k][2][0];dn.push(k);l-=.07}}else if(Object.keys(S.st.styled).length>2&&Math.random()<.35)up.push('decor')}
+  let end='';l+=liftOf(liked().length)*(away?.5:1);if(!away){const u=Math.random()<.45&&noticed();if(u){up.push('u_'+u);if(Math.random()<.6)end=' '+WOW[u]}const bad=amiss().filter(k=>WHY[k]&&(k!=='flies'||!S.up.glass||Math.random()<.35));if(bad.length){if(Math.random()<.5){const k=pick(bad);end=' '+WHY[k][2][0];up.splice(0,up.length,...up.filter(x=>!x.startsWith('u_')));dn.push(k);l-=.07}}else if(Object.keys(S.st.styled).length>2&&Math.random()<.35)up.push('decor')}
   l=clamp(l);const s=pick(l>.72?LOVE:l>.48?LIKE:MEH).replace('{f}',f).replace('{w}',w).replace('{W}',w[0].toUpperCase()+w.slice(1)).replace('{t}',tip);
   return{l,s:s[0].toUpperCase()+s.slice(1)+end,up,dn,tip}}
 /* social media: each review is worth 1 to 5 stars, and the shop's rating follows the latest 40 or so */
