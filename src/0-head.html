@@ -83,6 +83,7 @@ body:has(#coach:not([hidden])) #toast{transform:translate(-50%,-128px)}
 .cine>:not(#cut):not(#photo){visibility:hidden!important}#cut{position:fixed;inset:0;width:100%;height:100%;background:none;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(26px + var(--sb));color:var(--ink);animation:cutin .5s both}#cut::before{content:"";position:absolute;inset:auto 0 0;height:130px;background:linear-gradient(#fff6f300,#fff6f3 70%);z-index:-1}#cut b{font:400 30px/1.1 Shrikhand,Georgia,serif;color:var(--deep)}@keyframes cutin{from{opacity:0}}
 #spin[aria-pressed=true]{background:var(--butter)}
 #hint,#toast{position:fixed;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:9px 15px;font-size:15px;text-align:center;width:max-content;max-width:min(88vw,460px);pointer-events:none;transition:opacity .3s}
+#touch{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;overflow:visible;filter:drop-shadow(0 1px 3px #3b122099)}#touch path{fill:none;stroke:#ffffffb0;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
 #hint{bottom:calc(max(var(--dock,240px),var(--sb)) + 38px);background:#3b1220cc}
 #toast{bottom:calc(max(var(--dock,240px),var(--sb)) + 38px);opacity:0;z-index:5;width:max-content}
 #trend{position:fixed;left:calc(12px + var(--sl));top:calc(66px + var(--st));font-size:14px;background:var(--paper);border-radius:12px;padding:6px 11px;pointer-events:none}
@@ -177,6 +178,7 @@ dialog[data-g] h2{float:left;margin:7px 18px 0 0}dialog[data-g] .mny{float:none;
     </div>
   </div>
   <div id="trend"></div>
+  <svg id="touch" aria-hidden="true"><path/><g><circle r="21" fill="#fff6" stroke="#fff" stroke-width="3"/><circle r="9" fill="#fff"/></g></svg>
   <div id="hint"></div>
   <div id="coach" role="status" hidden><i id="cn"></i><span id="ct"></span><div><button id="cskip">Skip guide</button><button id="cnext" class="go">Next</button></div></div>
   <div id="dock">

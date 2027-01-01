@@ -32,9 +32,10 @@ let fl=1;function stepRuin(dt,t){
 /* ---------- growth: levels, unlocks, repairs, upgrades, skills ---------- */
 // Twenty levels. Each needs a little more experience than the last, and a few cakes sold while on that level.
 const TOP=20,needXP=n=>(n-1)*(60+12*(n-2)),oldLevel=x=>{let n=1;while(n<20&&x>=Math.round(40*Math.pow(n,1.6)/5)*5)n++;return n};
-// [cakes to sell before leaving the level, which cakes count, wording]
-const GOAL=n=>({1:[5,b=>b.layers===1&&b.tiers===1,'one-layer'],2:[5,b=>b.layers>1,'two-layer'],6:[5,b=>b.tiers>1,'two-tier'],8:[5,b=>b.layers>2,'three-layer'],4:[4,b=>b.flavor===2,'strawberry sponge'],10:[5,b=>b.flavor===3,'red velvet'],13:[5,b=>b.tiers>2,'three-tier'],14:[6,b=>b.flavor===4,'lemon sponge'],17:[7,b=>b.flavor===5,'matcha']})[n]||[Math.min(12,4+Math.ceil(n/2)),()=>true,''];
-const goalText=n=>{const g=GOAL(n);return`Sell your ${g[2]?g[2]+' ':''}cakes to ${g[0]} customers`};
+// whole cakes' worth to sell before leaving each level (a slice is an eighth), and which cakes count at some of them
+const CAKES=[5,5,6,6,7,7,8,8,8,9,9,9,10,10,10,11,11,12,12],ONLY={1:[b=>b.layers===1&&b.tiers===1,'one-layer'],2:[b=>b.layers>1,'two-layer'],6:[b=>b.tiers>1,'two-tier'],8:[b=>b.layers>2,'three-layer'],4:[b=>b.flavor===2,'strawberry sponge'],10:[b=>b.flavor===3,'red velvet'],13:[b=>b.tiers>2,'three-tier'],14:[b=>b.flavor===4,'lemon sponge'],17:[b=>b.flavor===5,'matcha']};
+const GOAL=n=>[CAKES[n-1]||12,...(ONLY[n]||[()=>true,''])];
+const goalText=n=>{const g=GOAL(n);return`Sell ${g[0]} ${g[2]?g[2]+' ':''}cakes`},soldOf=n=>{const g=GOAL(n)[0];return`${Math.min(g,Math.floor(S.lvSold*10+1e-6)/10)} of ${g}`};
 // what opens at each level: [level, group, key, name, level it opened at before there were 20]
 const OPENS=[[2,'layers',2,'a second sponge layer',2],[2,'tool','drip','drips',2],[2,'item','raspberry','raspberries',2],
  [3,'shape','square','square cakes',2],[3,'item','star','star piping',2],[3,'style','comb','the combed finish',2],[3,'item','cookie','cookies',2],
