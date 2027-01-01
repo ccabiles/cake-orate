@@ -8,7 +8,10 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const phone=matchMedia('(pointer:coarse)').matches;
 
 /* ---------- procedural textures ---------- */
-function tex(w,h,draw,rx=1,ry=1,color=true){
+// things that are made once and kept must not use up a seeded run of random numbers, or the same seed would give another face the second time
+const RND=Math.random,kept=f=>{const o=Math.random;Math.random=RND;try{return f()}finally{Math.random=o}};
+function tex(...a){return kept(()=>tex0(...a))}
+function tex0(w,h,draw,rx=1,ry=1,color=true){
   const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;
   if(color)t.colorSpace=THREE.SRGBColorSpace;return t;
