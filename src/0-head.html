@@ -68,8 +68,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .grp{order:1;flex:1 1 0!important;min-height:42px}.subs{order:2;flex:1 0 100%!important;justify-content:safe center;gap:4px;background:#fff8f6;border-radius:14px;padding:3px}
 #tools button{background:none;padding:0 6px}#tools .sub{padding:0 11px;min-height:36px;font-size:15px;border-radius:11px}
 #tools .grp[aria-pressed=true]{background:var(--ink);color:#fff}#tools .sub[aria-pressed=true]{background:var(--deep);color:#fff}
-#opts{min-height:82px;padding:4px 2px;justify-content:safe center}
-.op{width:74px;height:78px;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:13px;background:none;border-radius:14px;position:relative;white-space:nowrap;border:2px solid transparent}
+#opts{min-height:94px;padding:4px 2px;justify-content:safe center;align-items:stretch}
+.op{width:min-content;min-width:78px;min-height:84px;padding:4px 5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:13px;line-height:1.12;text-align:center;background:none;border-radius:14px;position:relative;white-space:normal;border:2px solid transparent}
 .op img,.op u{width:50px;height:50px;border-radius:12px;display:block}
 .op[aria-pressed=true]{border-color:var(--deep);background:var(--paper)}
 .op .lk{position:absolute;top:2px;right:2px;background:var(--butter);font-size:13px;border-radius:8px;padding:2px 5px}
@@ -152,7 +152,7 @@ dialog>.btns:last-child{position:sticky;bottom:-20px;z-index:2;background:var(--
 #dock{display:grid;grid-template:minmax(0,1fr) auto auto/92px minmax(0,1fr);gap:0 8px}
 #tools{grid-row:1/4;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:3px;overflow:hidden auto;margin:0;scrollbar-width:none}#tools .grp{order:0;flex:none!important;min-height:38px;padding:0 9px;text-align:left}.subs{order:0;flex:none!important;flex-direction:column;align-items:stretch;gap:0;padding:2px;overflow:visible}#tools .new{font-size:0;padding:0;width:10px;height:10px;top:50%;right:6px;margin-top:-5px}#kn{top:12px;right:5px}#tools .sub{min-height:33px;padding:0 8px;text-align:left;font-size:14px;line-height:1.1;white-space:normal}
 #opts{grid-column:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));grid-auto-rows:min-content;align-content:start;gap:4px;overflow:hidden auto;min-height:0;padding:0}
-.op{width:auto;height:auto;min-height:66px;padding:4px 1px;justify-content:flex-start;white-space:normal;line-height:1.1}.op img,.op u,.op svg{width:40px;height:40px;flex:none}.op span{font-size:12px;letter-spacing:-.01em}
+.op{width:auto;min-width:0;height:auto;min-height:66px;padding:4px 1px;justify-content:flex-start;white-space:normal;line-height:1.1}.op img,.op u,.op svg{width:40px;height:40px;flex:none}.op span{font-size:12px;letter-spacing:-.01em}.op.lg span{font-size:10.5px}
 #cols{grid-column:2;flex-wrap:wrap;justify-content:flex-start;gap:4px;padding:6px 3px 2px;max-height:130px;overflow:hidden auto}.sw{width:36px;height:36px;min-height:36px;margin:0}
 #acts{display:contents}#done{grid-column:2;margin-top:6px}#undo,#spin,#redo{position:fixed;right:calc(max(var(--pw),var(--sr)) + 10px)}#redo{bottom:calc(114px + var(--sb))}#coach{left:calc(var(--rw) + 10px);transform:none;bottom:calc(10px + var(--sb));width:min(360px,calc(100vw - var(--rw) - var(--pw) - 130px));font-size:15px;padding:8px 12px}#undo{bottom:calc(62px + var(--sb))}#spin{bottom:calc(10px + var(--sb))}
 #tray{display:flex;flex-direction:column}#tray h2{flex-wrap:wrap;margin-bottom:6px}.hb button{padding:0 12px}
