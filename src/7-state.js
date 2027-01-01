@@ -1,7 +1,7 @@
 /* ---------- saved game ---------- */
 const FRESH=()=>({v:1,money:0,xp:0,lv:1,lvSold:0,keep:0,sp:0,buzz:4,tune:0,week:{e:0,n:0,good:0,bad:0,made:0,miss:0,buzz:4},lastWeek:null,rival:null,beaten:0,special:null,recs:[],drinks:{on:false,off:[]},up:{},skill:{},day:1,book:[],case:[null,null,null,null,null,null],trend:['chocolate','pink'],owned:{},notes:[],log:[],days:{},done:{},
   st:{sold:0,slices:0,whole:0,earned:0,made:0,parties:0,birthdays:0,dates:0,deliveries:0,happy:0,judge:0,judged:0,best:0,tall:0,msg:0,kinds:0,styled:{},served:0,nextJudge:8,rats:0,drinks:0,todayE:0,todayS:{}},
-  style:{name:'Buttercream Lane',menuTitle:'Our cakes',light:3,walls:0,floor:0,counter:0,tables:0,chairs:0,seats:0,display:0,menu:0,facade:0,awning:0},music:true,sfx:true,live:true,guide:0});
+  style:{name:'Buttercream Lane',menuTitle:'Our cakes',light:3,walls:0,floor:0,counter:0,tables:0,chairs:0,seats:0,display:0,menu:0,facade:0,awning:0},music:true,sfx:true,live:true,guide:0,fresh:{}});
 let S=FRESH();
 const DB={db:null,open(){return new Promise(r=>{try{const q=indexedDB.open('buttercream-lane',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{DB.db=q.result;r()};q.onerror=()=>r();setTimeout(r,2500)}catch{r()}})},
   run(mode,f){return new Promise(r=>{if(!DB.db)return r();try{const q=f(DB.db.transaction('kv',mode).objectStore('kv'));q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch{r()}})},get:k=>DB.run('readonly',s=>s.get(k)),set:(k,v)=>DB.run('readwrite',s=>s.put(v,k)),del:k=>DB.run('readwrite',s=>s.delete(k))};
@@ -15,7 +15,7 @@ const sliceOf=b=>Math.max(2,Math.ceil(priceOf(b)/8*1.5));
 // every dollar in or out goes in the register: sale, cake (ingredients), shop (repairs and design), prize
 function pay(n,kind='prize',what='',who=''){const sale=kind==='sale',was=S.money;S.money=Math.round(Math.max(0,S.money+n)*100)/100;n=Math.round((S.money-was)*100)/100;if(n){S.log.unshift({d:S.day,k:kind,n,what,who});S.log.length=Math.min(S.log.length,400);const t=S.days[S.day]??={sale:0,cake:0,shop:0,prize:0};t[kind]+=n}if(n>0){if(sale)S.week.e+=n;S.st.earned+=n;if(sale)S.st.todayE+=n}$('money').textContent=usd(Math.round(S.money));save()}
 const canRise=()=>S.lv<TOP&&S.xp>=needXP(S.lv+1)&&S.lvSold>=GOAL(S.lv)[0];
-function gain(x){S.xp+=Math.round(x);if(canRise()){S.lv++;S.lvSold=0;S.sp++;levelCard(S.lv)}drawLevel();save()}
+function gain(x){S.xp+=Math.round(x);if(canRise()){S.lv++;S.lvSold=0;S.sp++;for(const[l,g,k,,o]of OPENS)if(l===S.lv&&g!=='more'&&(S.keep||0)<o)S.fresh[g+':'+k]=1;levelCard(S.lv)}drawLevel();save()}
 /* ---------- featured cakes: the menu has to be big enough first ---------- */
 const MENU_DAY=4,MENU_REC=6,ownCakes=()=>S.book.filter(b=>!b.crumby).length,isDay=b=>S.special?.id===b.id&&ownCakes()>=MENU_DAY,isRec=b=>S.recs.includes(b.id)&&ownCakes()>=MENU_REC;
 // how strongly a cake is pushed: a new cake of the day draws most, and less each day it stays the same
