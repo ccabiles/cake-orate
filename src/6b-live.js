@@ -18,5 +18,5 @@ function buildLive(){if(PL.length)return;const wood=phy({color:'#b5652e',roughne
   {const o=player(-.5,.42,Math.PI-.35,(u,t)=>{u.L.a.rotation.set(-1.25,-.35,-.3);u.L.f.rotation.x=-1.25+.06*Math.sin(t*1.7);u.Ra.a.rotation.set(-.5,-.75,.05);u.Ra.f.rotation.x=-.75+.14*Math.sin(t*6.3);u.head.rotation.x=.08+.06*Math.sin(t*3.1);u.body.rotation.z=.05*Math.sin(t*1.55)},0);
    const q=o.prop,b=body8(.66,.17,wood);b.position.y=.55;q.add(b);box(.045,.72,.035,dk,0,1.3,.17,q);box(.07,.14,.04,wood,0,1.71,.16,q);box(.12,.02,.03,dk,0,.45,.2,q,false);for(let i=0;i<4;i++)box(.003,1.1,.003,st,-.014+i*.0095,1.05,.2,q,false);mesh(cyl(.008,.004,.14,8),st,0,.07,.08,q);q.position.set(-.1,0,.18);q.rotation.x=-.1;o.h.add(q)}
   for(const o of PL)bake(o.prop)}
-function applyLive(){const n=liveOn();extra.stage.visible=!!(S.up.live1||S.up.live2||S.up.live3);liveG.visible=n>0;if(n){buildLive();PL.forEach((o,i)=>o.h.visible=n===3||i===n-1)}for(const p of stagePlants)p.visible=!extra.stage.visible;A.place()}
+function applyLive(){const n=liveOn();extra.stage.visible=!!(S.up.live1||S.up.live2||S.up.live3);liveG.visible=n>0;if(n){buildLive();PL.forEach((o,i)=>o.h.visible=n===3||i===n-1)}A.place()}
 function stepLive(dt,t){if(!liveG.visible||station==='kitchen')return;for(const o of PL)if(o.h.visible){pose(o.g,o.sit?'sit':'stand',t,dt);if(!calm)o.step(o.u,t)}}
