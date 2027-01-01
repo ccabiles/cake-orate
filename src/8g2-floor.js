@@ -1,0 +1,20 @@
+/* ---------- eating without furniture: cardboard boxes, the floor and the walls. Real tables take over from these ---------- */
+// x, z, which way they face, whether there is a box, and how they get in and out
+const FLOOR=[[2.62,2.35,Math.PI/2,1,[2.3,2.95]],[3.7,2.35,-Math.PI/2,1,[3.5,2.95]],[-1.96,3.4,Math.PI/2,1,[-1.75,2.85]],[-.92,3.4,-Math.PI/2,1,[-.8,2.9]],[-1.95,2.55,Math.PI/2,0,[-1.5,2.75]],[-1.95,4.35,Math.PI/2,0,[-1.4,4.1]],[3.76,3.55,-Math.PI/2,0,[3.1,3.3]],[3.76,4.35,-Math.PI/2,0,[3.1,4]]].map(([x,z,ry,box,way])=>({x,z,ry,box,way,who:null}));
+const floorOpen=()=>!S.up.table1&&!S.up.room,BOXY=.345;
+function freeFloor(n){if(!floorOpen())return null;const ok=i=>!FLOOR[i].who&&(!FLOOR[i].box||S.up.boxes);if(n>1)return[[0,1],[2,3],[6,7]].find(a=>a.every(ok))||null;const i=(Math.random()<.75?[0,2,1,3,6,4,7,5]:[6,4,7,5,0,2,1,3]).find(ok);return i===undefined?null:[i]}
+{const g=extraOf('boxes'),card=kept(()=>std({roughness:.95,map:tex(256,256,(c,w,h)=>{fill(c,'#c79a66',w,h);for(let i=0;i<64;i++){c.fillStyle=i%2?'#00000009':'#ffffff0b';c.fillRect(i*w/64,0,w/64,h)}speck(c,w,h,70,['#a97c4b','#dcb684'],1,5);c.fillStyle='#00000016';c.beginPath();c.ellipse(w*.66,h*.35,34,26,.4,0,TAU);c.fill()},1,1)})),tape=std({color:'#e6d3a8',roughness:.45}),ink=std({color:'#7a5230',roughness:.95});
+ for(const[x,z,ry,w,d]of[[3.15,2.35,.14,.46,.4],[-1.44,3.4,-.2,.42,.44]]){const b=new THREE.Group();b.position.set(x,0,z);b.rotation.y=ry;g.add(b);box(w,BOXY-.012,d,card,0,(BOXY-.012)/2,0,b);box(w+.006,.006,d*.5-.004,card,0,BOXY-.005,-d*.25,b).rotation.x=.01;box(w+.006,.006,d*.5-.004,card,0,BOXY-.005,d*.25,b).rotation.x=-.012;box(w+.012,.003,.05,tape,0,BOXY-.0005,0,b,false);for(const s of[-1,1])box(.003,.09,.05,tape,s*(w/2+.002),BOXY-.05,0,b,false);
+  // one flap hangs open, and arrows say which way is up
+  const fl=box(w*.96,.005,.13,card,0,BOXY-.045,d/2+.045,b);fl.rotation.x=1.05;for(const s of[-1,1]){const a=mesh(new THREE.ConeGeometry(.02,.035,3),ink,s*.045-.08,.2,-d/2-.002,b,false);a.scale.z=.05;box(.01,.05,.002,ink,s*.045-.08,.165,-d/2-.002,b,false)}}}
+WHY.ground=['','eating on the floor',['I have crumbs in my shoes now.','I had to sit on the floor.','My legs fell asleep down there.'],'Guests would like somewhere to sit. Look under Grow for box tables, stools and tables.'];
+ULAB.boxes='the box tables';SEEN.boxes=WOW.boxes='A cardboard box for a table! It is like a picnic.';
+const BOXSAY=['I ate cake off a cardboard box, and I would do it again.','The table says THIS WAY UP. So do I.','It is like a picnic, but indoors.','I think this box used to hold a fridge.'],FLOORSAY=['Is this spot taken? It is a floor, I know.','I will just lean here, then.','The wall is surprisingly comfy.','Carpet picnic! Without the carpet.'];
+// how these places show up in a review
+function floorLift(p,o){if(!p.ground)return;if(p.ground.box){o.l=clamp(o.l+.008);if(Math.random()<.35){o.s+=' '+pick(BOXSAY);o.up.push('u_boxes')}}else if(Math.random()<.5*soft()+.1){o.l=clamp(o.l-.015);o.dn.push('ground');o.s+=' '+pick(WHY.ground[2])}}
+// take a slice to a box, a bit of floor or a wall
+function eatLow(v,b,data,at,put,say){v.folk.forEach((p,i)=>{const s=FLOOR[at[i]],old=p.g.userData.gp.lean>.045,low=s.box||p.kid||!old&&(v.lowly??=Math.random()<.5);s.who=v;p.mode=low?'eatfloor':'eatlean';const rest=low?'floor':'lean';
+    p.acts.push(act.wait(.7+i*.5),act.go(...s.way),act.go(s.x,s.z),act.face(s.ry),act.f(()=>{p.ground=s;p.out=s.way}),act.wait(1.2,rest),act.f(()=>{const c=Math.cos(s.ry),q=Math.sin(s.ry);if(i<(v.got||1)||!i){const o=sliceObj(b,data);if(s.box)put(o,s.x+q*.36,BOXY,s.z+c*.36);else{put(o,s.x,.6,s.z);p.g.userData.plate=o}}
+      if(!i)for(let k=v.folk.length;k<Math.min(3,v.got||1);k++)if(s.box)put(sliceObj(b,data),s.x+q*.6,BOXY,s.z+.12);
+      const id=v.cups?.[i];if(id){if(s.box)giveCup(v,i,put,s.x+q*.4,BOXY,s.z+(q>0?.17:-.17));else put(drinkObj(id),s.x+q*.1,.002,s.z+.27)}}),act.wait(3.2,p.mode));
+    if(!i){if(Math.random()<.5)p.acts.push(act.f(()=>bubble(p,pick(s.box?BOXSAY:FLOORSAY),3.5)),act.wait(3,p.mode));drinkTalk(v,p)}else p.acts.push(act.wait(2,p.mode));say(p,4.5-i)})}
