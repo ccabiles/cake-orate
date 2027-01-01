@@ -1,7 +1,7 @@
 /* ---------- saved game ---------- */
 const FRESH=()=>({v:1,money:0,xp:0,lv:1,lvSold:0,keep:0,sp:0,buzz:4,tune:0,week:{e:0,n:0,good:0,bad:0,made:0,miss:0,buzz:4},lastWeek:null,rival:null,beaten:0,special:null,recs:[],drinks:{on:false,off:[]},up:{},skill:{},day:1,book:[],case:[null,null,null,null,null,null],trend:['chocolate','pink'],owned:{},notes:[],log:[],days:{},done:{},
   st:{sold:0,slices:0,whole:0,earned:0,made:0,parties:0,birthdays:0,dates:0,deliveries:0,happy:0,judge:0,judged:0,best:0,tall:0,msg:0,kinds:0,styled:{},served:0,nextJudge:8,rats:0,drinks:0,todayE:0,todayS:{}},
-  style:{name:'Buttercream Lane',menuTitle:'Our cakes',light:0,walls:0,floor:0,counter:0,tables:0,chairs:0,seats:0,display:0,menu:0,facade:0,awning:0},music:true,sfx:true,live:true});
+  style:{name:'Buttercream Lane',menuTitle:'Our cakes',light:3,walls:0,floor:0,counter:0,tables:0,chairs:0,seats:0,display:0,menu:0,facade:0,awning:0},music:true,sfx:true,live:true,guide:0});
 let S=FRESH();
 const DB={db:null,open(){return new Promise(r=>{try{const q=indexedDB.open('buttercream-lane',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{DB.db=q.result;r()};q.onerror=()=>r();setTimeout(r,2500)}catch{r()}})},
   run(mode,f){return new Promise(r=>{if(!DB.db)return r();try{const q=f(DB.db.transaction('kv',mode).objectStore('kv'));q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch{r()}})},get:k=>DB.run('readonly',s=>s.get(k)),set:(k,v)=>DB.run('readwrite',s=>s.put(v,k)),del:k=>DB.run('readwrite',s=>s.delete(k))};

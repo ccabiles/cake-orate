@@ -28,7 +28,7 @@ const RATS=[];{const fur=std({color:'#6f625c',roughness:.95}),pk=std({color:'#e0
 let fl=1;function stepRuin(dt,t){
   if(ruin.leak.visible)for(const d of drops){const k=(t*.62+d.ph)%1;if(k<(d.k||0)&&station!=='kitchen'&&Math.random()<.5)A.plink?.();d.k=k;d.position.y=2.95-2.75*k*k;d.visible=k>.02}
   if(ruin.rats.visible)for(const r of RATS){const u=r.userData;if(u.hide>0){u.hide-=dt;r.visible=false;if(u.hide<=0){r.position.set(3.7,0,rnd(1,4));r.visible=true}continue}if(u.wait>0){u.wait-=dt;r.rotation.x=Math.sin(t*9)*.03;if(u.wait<=0){u.x=rnd(-1.7,3);u.z=rnd(.75,4.6);if(u.run){u.x=3.9}}}else{const dx=u.x-r.position.x,dz=u.z-r.position.z,d=Math.hypot(dx,dz),s=(u.run?3.4:1.5)*dt;if(d<s){if(u.run){u.run=0;u.hide=rnd(8,16)}u.wait=rnd(.6,3.5)}else{r.position.x+=dx/d*s;r.position.z+=dz/d*s;r.rotation.y=turn(r.rotation.y,Math.atan2(dx,dz),1-Math.exp(-dt*12));r.position.y=Math.abs(Math.sin(t*26))*.008}}}
-  fl=ruin.lights.visible?(Math.sin(t*3.1)+Math.sin(t*7.7)>1.25?.25:1):1;if(S){const L=OPT.light[S.style.light][3].lamp;lamps[0].intensity=ruin.lights.visible?L*.45:L;lamps[1].intensity=(ruin.lights.visible?.7:1)*L*fl}}
+  fl=ruin.lights.visible?(Math.sin(t*3.1)+Math.sin(t*7.7)>1.25?.25:1):1;if(S){const L=now.lamp;lamps[0].intensity=ruin.lights.visible?L*.45:L;lamps[1].intensity=(ruin.lights.visible?.7:1)*L*fl}}
 /* ---------- growth: levels, unlocks, repairs, upgrades, skills ---------- */
 // Twenty levels. Each needs a little more experience than the last, and a few cakes sold while on that level.
 const TOP=20,needXP=n=>(n-1)*(60+12*(n-2)),oldLevel=x=>{let n=1;while(n<20&&x>=Math.round(40*Math.pow(n,1.6)/5)*5)n++;return n};
