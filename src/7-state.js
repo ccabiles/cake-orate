@@ -66,7 +66,7 @@ function opinion(b,likes,dis,away){const up=[],dn=[],Y=b.yuck||[],f=FLAVORS[b.fl
   if(SHABBY[b.stand]&&!b.crumby&&Math.random()<.5)no('stand',.04*soft(),SHABBY[b.stand]);
   if(!Y.length){const r=Math.random();if(r<.1)no('sponge',.06,`${f[0].toUpperCase()+f.slice(1)} sponge is not really my thing.`);else if(r<.3){up.push('sponge');l+=.03}}
   const low=Object.entries(b.scores).filter(x=>x[0]!=='Balance').sort((x,y)=>x[1]-y[1])[0];if(!tip){tip=low[1]>.8?'Lovely work all round.':{Frosting:'It could use more frosting.',Decoration:'I would add more decoration.',Variety:'A little more variety on top would help.'}[low[0]];if(l<.48&&low[1]<=.8)dn.push('plain')}
-  let end='';if(!away){const bad=amiss().filter(k=>WHY[k]);if(bad.length){if(Math.random()<.5){const k=pick(bad);end=' '+WHY[k][2][0];dn.push(k);l-=.07}}else if(Object.keys(S.st.styled).length>2&&Math.random()<.35)up.push('decor')}
+  let end='';if(!away){const bad=amiss().filter(k=>WHY[k]&&(k!=='flies'||!S.up.glass||Math.random()<.35));if(bad.length){if(Math.random()<.5){const k=pick(bad);end=' '+WHY[k][2][0];dn.push(k);l-=.07}}else if(Object.keys(S.st.styled).length>2&&Math.random()<.35)up.push('decor')}
   l=clamp(l);const s=pick(l>.72?LOVE:l>.48?LIKE:MEH).replace('{f}',f).replace('{w}',w).replace('{W}',w[0].toUpperCase()+w.slice(1)).replace('{t}',tip);
   return{l,s:s[0].toUpperCase()+s.slice(1)+end,up,dn,tip}}
 /* social media: each review is worth 1 to 5 stars, and the shop's rating follows the latest 40 or so */

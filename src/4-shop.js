@@ -99,9 +99,9 @@ const till=new THREE.Group();
 {const t=till;t.position.set(.98,.95,-.05);t.rotation.y=Math.PI+.35;counter.add(t);const p=phy({color:'#b5204f',roughness:.3,clearcoat:.7});box(.3,.1,.26,p,0,.05,0,t);const u=box(.28,.14,.14,p,0,.16,-.05,t);u.rotation.x=-.3;box(.2,.06,.01,phy({color:'#fff1c8',roughness:.2}),0,.19,.03,t,false).rotation.x=-.3;for(let i=0;i<9;i++)mesh(cyl(.012,.012,.012,10),white,-.04+(i%3)*.04,.11,.05+(i/3|0)*.025,t,false)}
 const caseG=new THREE.Group();counter.add(caseG);
 const SLOT=[[0,-.15,0],[-.43,-.15,0],[.43,-.15,0],[0,.19,.13],[-.43,.19,.13],[.43,.19,.13]].map(([x,z,h])=>V3(x,.965+h,z));
-const shelfM=std({roughness:.4}),glassM=phy({color:'#fff',transparent:true,opacity:.09,roughness:.02,clearcoat:1,depthWrite:false}),trimM=std({envMapIntensity:2,color:'#d9a94a',metalness:1,roughness:.25});
+const shelfM=std({roughness:.4}),glassM=phy({color:'#fff',transparent:true,opacity:.09,roughness:.02,clearcoat:1,depthWrite:false}),trimM=std({envMapIntensity:2,color:'#d9a94a',metalness:.85,roughness:.3,emissive:'#8a5f1c',emissiveIntensity:.55});
 const steps=[box(1.42,.016,.34,shelfM,0,.958,-.15,caseG),box(1.42,.146,.34,shelfM,0,1.023,.19,caseG)];
-const glassG=new THREE.Group();caseG.add(glassG);{const q=(w,h,x,y,z,ry)=>{const m=mesh(new THREE.PlaneGeometry(w,h),glassM,x,y,z,glassG,false);m.rotation.y=ry};q(1.44,.5,0,1.2,.37,0);q(.7,.5,-.72,1.2,.02,Math.PI/2);q(.7,.5,.72,1.2,.02,Math.PI/2);for(const x of[-.72,.72]){box(.012,.5,.012,trimM,x,1.2,.37,glassG,false);box(.012,.012,.7,trimM,x,1.45,.02,glassG,false);box(.012,.5,.012,trimM,x,1.2,-.33,glassG,false)}}
+const glassG=new THREE.Group();caseG.add(glassG);
 /* lamps */
 const lampG=new THREE.Group();shop.add(lampG);
 for(const x of[-1.1,0,1.1]){mesh(cyl(.006,.006,.8,6),dark,x,2.62,1,lampG,false);mesh(lathe([[.02,.14],[.05,.13],[.16,0],[.155,0],[.045,.12],[.02,.13]],28),phy({color:'#f6b3bf',roughness:.3,clearcoat:.6,side:2}),x,2.1,1,lampG,false);mesh(sph(.045),new THREE.MeshBasicMaterial({color:'#ffe9c4',toneMapped:false}),x,2.11,1,lampG,false)}
@@ -125,7 +125,7 @@ function applyStyle(st,what){const on=k=>!what||what===k,O=k=>OPT[k][st[k]][3];
   if(on('floor')){const f=O('floor');setMap(floorM,f.t());floorM.roughness=f.r}
   if(on('counter')){const c=O('counter');cntM.map=c.wood?walT:null;cntM.color.set(c.c||'#fff');cntM.needsUpdate=true;ctop.material=surf[c.top]}
   if(on('tables')||on('chairs')||on('seats'))buildSeating(st);
-  if(on('display')){const d=O('display');for(const s of steps)s.material=d.top?surf[d.top]:shelfM;if(d.c)shelfM.color.set(d.c);glassG.visible=!!d.glass&&glassG.userData.on!==false;if(d.trim)trimM.color.set(d.trim)}
+  if(on('display')){const d=O('display');for(const s of steps)s.material=d.top?surf[d.top]:shelfM;if(d.c)shelfM.color.set(d.c);trimM.color.set(d.trim||'#d9b36c')}
   if(on('facade')){facM.color.set(O('facade'))}
   if(on('awning')){const a=O('awning');awn.visible=!!a&&!!S?.up.front;if(a){setMap(awn.material,stripesTex(a[0],a[1],12))}}
   if(on('name')||on('facade')){const c=new THREE.Color(O('facade')).getHSL({}).l>.5?'#5a1630':'#fff6e9';signTex.redraw((g,w,h)=>{g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';fit(g,st.name,'$px Shrikhand,Georgia,serif',w-60,104);g.shadowColor='#0005';g.shadowBlur=6;g.shadowOffsetY=4;g.fillText(st.name,w/2,h/2+6)})}
