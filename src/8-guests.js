@@ -8,12 +8,14 @@ function newFolk(v,kind,like,seed=Math.random()*1e9|0,n=0){const g=seeded(seed,(
   if(v.type==='deliv'){const m=std({color:'#1f7a78',roughness:.4}),h=mesh(new THREE.SphereGeometry(.124,24,14,0,TAU,0,1.55),m,0,.03,-.01,u.head);h.scale.y=1.08;box(.34,.34,.22,m,0,1.2,-.25,u.body)}
   const p={g,v,acts:[],name:pick(NAMES),seed,face:Math.PI,pace:rnd(.98,1.22)*u.gp.pace,vx:0,vz:0,kid:!!like};folk.push(p);return p}
 // people come in on one side of the doorway and go out on the other, and a group does not stop on one spot
-const IN=1.4,OUT=1.8,inDoor=(i=0)=>[act.go(IN,6.3),act.f(()=>{A.play('bell')}),act.go(IN,4.9),act.go([1,1.5,.5,1][i]||1,[3.05,3.3,3.25,3.65][i]||3.05)];
+// everybody uses the middle of the doorway, and people inside and outside take turns. p.door is 1 on the way in and -1 on the way out
+const DX=1.62,DZ=RZ+.08,pass=(p,d)=>[{go:d>0?[2.3,6.75]:[2.3,4.15],hold:()=>folk.some(q=>q!==p&&q.door===-d),end(){p.door=d;if(d>0)A.play('bell')}},...(d>0?[[DX,6.02],[DX,4.72]]:[[DX,4.72],[DX,6.02]]).map((go,i)=>i?{go,end(){p.door=0}}:{go})];
+const inDoor=(p,i=0)=>[...pass(p,1),act.go([1,1.5,.5,1][i]||1,[3.05,3.3,3.25,3.65][i]||3.05)];
 // one at a time on the stairs when people want to go both ways
 const stairs=(p,d)=>[act.until(()=>!folk.some(q=>q!==p&&q.acts[0]?.climb&&(q.acts[0].climb!==d||(q.acts[0].t||0)<.2)),20),act.climb(d)];
 // a child runs in first and keeps to the grown-up's side
-const kidIn=()=>[act.go(IN,6.3),act.go(IN,4.9),act.go(1.5,3.0)];
-const leave=(p,d=0,kid,zone=0)=>[act.wait(d),{get go(){return p.out||[p.g.position.x,p.g.position.z]}},...zone===1?[act.go(.75,7.1)]:[...zone===2?[act.go(-1.35,4.3),...stairs(p,-1),act.go(-1.1,4.35),act.go(-.1,3.9)]:[],act.go(kid?1.6:2,3.1),act.go(OUT,4.9)],act.go(OUT,6.5),act.go(S.up.patio||rnd()<.5?4.8:-5,7.3),act.f(()=>{p.g.removeFromParent();p.g.traverse(o=>{if(o.geometry&&!o.isInstancedMesh)o.geometry.dispose()});folk.splice(folk.indexOf(p),1)})];
+const kidIn=p=>[...pass(p,1),act.go(1.5,3.0)];
+const leave=(p,d=0,kid,zone=0)=>[act.wait(d),{get go(){return p.out||[p.g.position.x,p.g.position.z]}},...zone===1?[act.go(.75,7.1)]:[...zone===2?[act.go(-1.35,4.3),...stairs(p,-1),act.go(-1.1,4.35),act.go(-.1,3.9)]:[],act.go(kid?1.6:2,3.1),...pass(p,-1)],act.go(S.up.patio||rnd()<.5?4.8:-5,7.3),act.f(()=>{p.g.removeFromParent();p.g.traverse(o=>{if(o.geometry&&!o.isInstancedMesh)o.geometry.dispose()});folk.splice(folk.indexOf(p),1)})];
 const freeTable=()=>{const L=[];for(let i=0;i<seats.length;i+=2)if(!seats[i].who&&!seats[i+1].who&&(seats[i].zone!==1||patioOk()))L.push(i);return L.length?pick(L):-1};
 const stocked=()=>S.case.filter(Boolean).map(c=>({c,b:byId(c.id)}));
 function rollVisit(){const t=freeTable(),n=S.st.served;if(!lock('more','judge')&&n>=S.st.nextJudge&&!visits.some(v=>v.type==='judge'))return{type:'judge'};const r=Math.random();if(S.lv<3&&r<.3&&stocked().some(x=>x.c.left===8))return{type:'take'};
@@ -39,7 +41,7 @@ function spawn(force){let v=force||rollVisit();if(!force&&v.type!=='judge'&&v.ty
     // now and then, somebody is thrilled by a yucky cake
     if(!rg&&(v.type==='solo'||v.type==='take')&&!v.whole&&inS.some(x=>x.b.yuck?.length)&&Math.random()<.17){v.odd=true;v.named=v.ad=undefined;v.want='yucky';v.likes=['yucky','yucky'];v.say=pick(ODDSAY)+' '+sliceAsk(v)[v.type]}orderDrinks(v)}
   if(v.myst)mystDress(v);
-  v.pat=v.max=(v.myst?150:v.type==='party'?200:v.type==='judge'?999:75)*(1+.3*sk('charm'))*(S.up.bell?1.15:1)*(S.up.gram?1.2:1)*(1+fx('wait'));queue.push(v);visits.push(v);v.folk.forEach((p,i)=>p.acts.push(act.wait(v.type==='family'?(i?0:.75):i*.6),...(p.kid?kidIn():inDoor(i)),act.face(Math.PI),act.f(()=>{if(rg&&!i){feel(p,rg.last?.l>.48?'happy':'unsure','none',3);bubble(p,lastTime(rg),4)}else firstLook(p,!i)}),act.wait(i?1.5:2.5)));lineUp();return v}
+  v.pat=v.max=(v.myst?150:v.type==='party'?200:v.type==='judge'?999:75)*(1+.3*sk('charm'))*(S.up.bell?1.15:1)*(S.up.gram?1.2:1)*(1+fx('wait'));queue.push(v);visits.push(v);v.folk.forEach((p,i)=>p.acts.push(act.wait(v.type==='family'?(i?0:.75):i*.6),...(p.kid?kidIn(p):inDoor(p,i)),act.face(Math.PI),act.f(()=>{if(rg&&!i){feel(p,rg.last?.l>.48?'happy':'unsure','none',3);bubble(p,lastTime(rg),4)}else firstLook(p,!i)}),act.wait(i?1.5:2.5)));lineUp();return v}
 function lineUp(){queue.forEach((v,q)=>{if(v.slot===q)return;v.slot=q;v.ready=false;v.folk.forEach((p,i)=>{p.acts=p.acts.filter(a=>!a.line);const[x,z]=SPOT[Math.min(q,2)];p.acts.push({...act.until(()=>!folk.some(o=>o.v!==v&&!o.y&&Math.hypot(o.g.position.x-x,o.g.position.z-z)<.5),7),line:1},{...act.go(x+(p.kid?.56:[0,.5,-.5,.15][i]),z+(p.kid?.04:[0,.18,.28,.62][i])),line:1},{...act.face(Math.PI+(p.kid?-.1:[0,-.25,.25,0][i])),line:1});if(!i)p.acts.push({...act.f(()=>{v.ready=true;if(v.type==='judge')judgeTour(v);else if(!q){if(station!=='counter')toast(`${v.name} is waiting at the counter`);refreshTray()}}),line:1})})})}
 function dropOut(v){const i=queue.indexOf(v);if(i>=0)queue.splice(i,1);lineUp();refreshTray()}
 const freeSeats=v=>{v.gone=true;for(const s of[...PLACE,...FLOOR])if(s.who===v)s.who=null;for(const p of v.folk)p.stool=undefined;for(const s of seats)if(s.who===v)s.who=null};
@@ -65,7 +67,7 @@ function eatOrGo(v,b,data){const L=v.folk[0],later=()=>{const o=opinion(b,v.like
   if(v.table<0){const spot=i=>PLACE[at[i]],sit=(p,i)=>{const s=spot(i),st=at[i]<stoolN();s.who=v;if(st)p.stool=at[i];p.mode=st?'eatsit':'eat';p.acts.push(act.go(s.x,1.35),act.go(s.x,st?s.z:1),act.face(Math.PI),act.wait(st?1:.3,st?'sit':'stand'))};
     const d=at[0]===3?-1:1,sx=spot(0).x;L.acts.push(act.wait(.7));sit(L,0);L.acts.push(act.f(()=>{const m=Math.min(at.length>1?2:3,v.got||1);for(let i=0;i<m;i++)put(sliceObj(b,data),sx+(at[0]===2?-i:i)*.2,.955,.27);giveCup(v,0,put,sx-.19*d,.955,.24)}),act.wait(4,L.mode));drinkTalk(v,L);say(L,4.5);
     const K=v.folk[1];if(K){K.acts.push(act.wait(.5));sit(K,1);K.acts.push(act.f(()=>giveCup(v,1,put,spot(1).x+(at[1]===3?.15:.06),.955,.26)),act.wait(6,K.mode));say(K,3)}goodbye(v);return}
-  const a=seats[v.table],z=seats[v.table+1],cx=(a.x+z.x)/2,P=v.type==='party',tiers=b.tiers,Y=a.y+.747,way0=p=>a.zone===1?[act.go(2,3.1),act.go(OUT,4.9),act.go(OUT,6.5),act.go(.75,7.1)]:a.zone===2?[act.go(-.2,2.5),act.go(-.25,4.1),act.go(-1.35,4.35),...stairs(p,1),act.go(-1.25,3.9)]:[],served=hasStaff(a.zone)&&!P;
+  const a=seats[v.table],z=seats[v.table+1],cx=(a.x+z.x)/2,P=v.type==='party',tiers=b.tiers,Y=a.y+.747,way0=p=>a.zone===1?[act.go(2,3.1),...pass(p,-1),act.go(.75,7.1)]:a.zone===2?[act.go(-.2,2.5),act.go(-.25,4.1),act.go(-1.35,4.35),...stairs(p,1),act.go(-1.25,3.9)]:[],served=hasStaff(a.zone)&&!P;
   v.folk[0].acts.push(act.f(()=>v.seated=a.zone));
   const slices=()=>{const s=a,two=v.type==='date'||v.type==='family',q=v.got||1,at=two?(q>1?[[a.tx,a.tz],[z.tx,z.tz],[cx,a.z+.08]]:[[cx,a.z+.08]]):[[s.tx,s.tz],[cx,a.z+.08],[cx,a.z-.14]];for(const[x,y]of at.slice(0,q))put(sliceObj(b,data),x,Y,y)};
   v.folk.forEach((p,i)=>{const s=i<2?(i?z:a):null;p.mode=s?'eatsit':'eat';p.acts.push(act.wait(.8+i*.3),...way0(p));
@@ -160,7 +162,8 @@ const _h=V3();function headPos(p){p.g.userData.head.getWorldPosition(_h);_h.y+=.
 const turn=(a,b,k)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*k};
 /* walking: people speed up, slow down, round corners and step around each other */
 function walk(p,a,dt){const P=p.g.position,dx=a.go[0]-P.x,dz=a.go[1]-P.z,d=Math.hypot(dx,dz)||1e-6,on=p.acts[1]?.go,best=on?p.pace:Math.min(p.pace,.1+2.3*d);a.t=(a.t||0)+dt;
-  if(d<(on?.24:.03)||a.t>14){if(!on||a.t>14){P.x=a.go[0];P.z=a.go[1];p.vx*=.2;p.vz*=.2}p.acts.shift();return}
+  if(a.hold&&d<.34&&a.t<30&&a.hold()){const q=Math.exp(-dt*7);p.vx*=q;p.vz*=q;return}
+  if(d<(on?.24:.03)||a.t>(a.hold?30:14)){a.end?.();if(!on||a.t>14){P.x=a.go[0];P.z=a.go[1];p.vx*=.2;p.vz*=.2}p.acts.shift();return}
   let wx=dx/d*best,wz=dz/d*best;if(d>.3)for(const q of folk){if(q===p||q.v===p.v&&p.v.type==='family'||Math.abs((q.y||0)-(p.y||0))>1)continue;const ex=P.x-q.g.position.x,ez=P.z-q.g.position.z,e=Math.hypot(ex,ez);if(e>.75||e<1e-4||(ex*dx+ez*dz)/d>.1)continue;const nx=-dz/d,nz=dx/d,side=ex*nx+ez*nz>=-.02?1:-1,f=.95*(1-e/.75)*side;wx+=nx*f;wz+=nz*f}
   const k=1-Math.exp(-dt*5.5);p.vx=lerp(p.vx,wx,k);p.vz=lerp(p.vz,wz,k);const v=Math.hypot(p.vx,p.vz)*dt;if(v>d&&!on){P.x=a.go[0];P.z=a.go[1]}else{P.x+=p.vx*dt;P.z+=p.vz*dt}if(Math.hypot(p.vx,p.vz)>.12)p.face=Math.atan2(p.vx,p.vz)}
 const gap=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
@@ -171,6 +174,8 @@ const _gz=V3();
 // nobody stands inside anybody else: whoever is free to move steps aside, and people who eat, sit or order stay put
 const firm=p=>{const a=p.acts[0],m=a?.mode||'';return p.stool!==undefined&&!a?.go||m.startsWith('eat')||m==='sit'||m==='floor'||m==='lean'||isOrder(p)&&!a?.go};
 function shove(P,x,z,m,inside){const d=Math.hypot(x,z);if(d<1e-6)return;const k=Math.min(1,m/d);P.x+=x*k;P.z+=z*k;if(inside){if(Math.abs(P.x)<2.5&&P.z<1)P.z=1;P.x=clamp(P.x,S.up.room?-3.7:-1.97,3.77)}}
+// the frame and the open door are solid
+function atDoor(p){const P=p.g.position,w=p.kid?.2:.27,z=P.z-DZ;if(Math.abs(z)<.3)P.x=clamp(P.x,1.15+w,2.05-w);else if(z<0&&z>-.95&&P.x>1.02&&P.x<1.17+w&&door.rotation.y>.3)P.x=1.17+w}
 function apart(dt){const L=folk.filter(p=>p.g.parent&&!p.acts[0]?.climb);for(let i=0;i<L.length;i++){const p=L[i],P=p.g.position;
     for(let j=i+1;j<L.length;j++){const q=L[j],Q=q.g.position;if(Math.abs((p.y||0)-(q.y||0))>1)continue;const min=p.kid||q.kid?.36:.46;let dx=P.x-Q.x,dz=P.z-Q.z,d=Math.hypot(dx,dz);if(d>=min)continue;if(d<.01){dx=.01;dz=.004*(i-j);d=.011}
       const a=firm(p)?0:p.acts[0]?.go?1:.5,b=firm(q)?0:q.acts[0]?.go?1:.5,s=a+b;if(!s)continue;const o=min-d;let nx=dx/d,nz=dz/d;const m=dt*1.1;
@@ -183,9 +188,9 @@ function stepGuests(dt,t){stepStaff(dt,t);let near=false;const talking=new Set(b
     u.spd=go?Math.hypot(p.vx,p.vz):0;u.om=go?0:p.om;u.lead=clamp(diff,-.9,.9)*.6;u.talk=talking.has(p);
     if(p.v.type==='family'&&p.kid){const q=p.v.folk[0],w=q.g,ex=g.position.x-w.position.x,ez=g.position.z-w.position.z,e=Math.hypot(ex,ez),yaw=w.rotation.y,lat=ex*Math.cos(yaw)-ez*Math.sin(yaw),ok=e>.42&&e<.78&&Math.abs(lat)>.36&&Math.abs(gap(g.rotation.y,yaw))<.8&&!mode.startsWith('eat')&&mode!=='sit'&&!w.userData.box&&!u.act&&!w.userData.act,s=ok?Math.sign(lat):0;w.userData.hold=s;u.hold=-s}
     watch(p,mode);pose(g,mode,t,dt);if(p.y)g.position.y+=p.y;g.visible=zoneSeen(p);if(p.stool!==undefined||u.up>.001){u.up=p.stool!==undefined?smooth(u.sitT||0)*(p.kid?.17:seatY):Math.max(0,(u.up||0)-dt*.5);g.position.y+=u.up;if(S.up.stool1&&!S.up.stool2&&p.stool<2&&u.sitT>.9)g.rotation.z=.022*Math.sin(t*2.3+p.stool);else g.rotation.z*=.9}const c=u.cup;if(c){if(u.lift>.02){u.L.h.getWorldPosition(_h);c.o.position.lerpVectors(c.at,_h.addScaledVector(UP,-.03),u.lift)}else c.o.position.copy(c.at)}if(u.plate?.parent&&mode.startsWith('eat')){u.L.h.getWorldPosition(_h);u.plate.position.set(_h.x,_h.y+.035,_h.z).addScaledVector(_gz.set(Math.sin(g.rotation.y),0,Math.cos(g.rotation.y)),.05)}
-    if(!p.y&&Math.hypot(g.position.x-1.6,g.position.z-5.4)<1.3)near=true}
-  apart(dt);
-  door.rotation.y=lerp(door.rotation.y,near?1.45:0,1-Math.exp(-dt*5));
+    if(!p.y&&(p.door||Math.hypot(g.position.x-DX,g.position.z-5.1)<1))near=true}
+  apart(dt);for(const p of folk)if(!p.y)atDoor(p);
+  door.rotation.y=lerp(door.rotation.y,near?1.68:0,1-Math.exp(-dt*(near?7:4)));
   for(const f of[...flights]){f.t+=dt*1.5;const k=smooth(f.t),e=headPos(f.p);f.o.position.set(lerp(f.from.x,e.x,k),lerp(f.from.y,1.15,k)+Math.sin(k*Math.PI)*.3,lerp(f.from.z,e.z-.15,k));if(f.t>=1){f.o.removeFromParent();flights.splice(flights.indexOf(f),1)}}
   for(const v of visits)v.cake?.update(0,t);
   const v=queue[0];if(v&&v.ready&&v.type!=='judge'){v.pat-=dt*(station==='counter'?1:.55)*(dialogOpen()?0:1);if(v.pat<=0)sendOff(v,'I have to run. Maybe next time!')}
