@@ -125,12 +125,12 @@ function judge(c){const cnt={};let cost=[5,10,16][c.spec.tiers-1]*(.7+.1*c.ly);c
   const appeal=sc.Frosting*.28+sc.Decoration*.32+sc.Balance*.2+sc.Variety*.2;
   const tags=[],f=FLAVORS[c.spec.flavor][0],k=tot*cov||1,hsl={};new THREE.Color(avg[0]/k*.99,avg[1]/k*.99,avg[2]/k*.99).getHSL(hsl);const q=(a,m)=>a.reduce((s,x)=>s+(cnt[x]||0),0)>=m;
   const gd=c.tiers.some(t=>t.sh[1].used&&t.sh[1].col[0]<.2&&t.sh[1].cov[0]+t.sh[1].cov[TJ*NU]>.2);
-  if(f==='Chocolate'||gd||q(['curl','cookie'],3)||hsl.l<.14&&cov>.4)tags.push('chocolate');
-  if(q(['strawberry','raspberry','blueberry','cherry','lemon'],4))tags.push('fruity');
-  if(q(['rose','daisy'],3))tags.push('floral');
-  if(q(['rainbow'],20))tags.push('sprinkles');
+  if(f==='Chocolate'||gd||q(['curl','cookie','wafer'],3)||hsl.l<.14&&cov>.4)tags.push('chocolate');
+  if(q(['strawberry','raspberry','blueberry','cherry','lemon','orange','grapes','kiwi','fig'],4))tags.push('fruity');
+  if(q(['rose','daisy','tulip','sunflower'],3)||q(['petals'],20))tags.push('floral');
+  if(q(['rainbow','starsp','heartsp','confetti'],20))tags.push('sprinkles');
   if(cov>.4&&(hsl.h>.9||hsl.h<.03)&&hsl.s>.25&&hsl.l>.3)tags.push('pink');
   if(size>1)tags.push('tall');
   if(q(['candle'],1))tags.push('birthday');
-  if(cnt.crown||q(['pearls','gold'],12))tags.push('elegant');
+  if(cnt.crown||q(['pearls','gold','silver'],12)||cnt.swan||q(['gem'],3))tags.push('elegant');
   return{cost:Math.round(cost*100)/100,scores:sc,appeal,tags}}

@@ -2,7 +2,7 @@
 const g0=(g,m)=>{if(m)g.applyMatrix4(m);return g};
 const at=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),V3(sx,sy,sz));
 function paintGeo(g,hex){const c=new THREE.Color(hex),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g}
-const merge=l=>mergeGeometries(l.map(g=>{g=g.index?g.toNonIndexed():g;for(const k in g.attributes)if(!['position','normal','uv','color'].includes(k))g.deleteAttribute(k);return g}));
+const merge=l=>{const q=l.map(g=>g.index?g.toNonIndexed():g),keep=['position','normal','uv','color'].filter(k=>q.every(g=>g.attributes[k]));for(const g of q)for(const k in g.attributes)if(!keep.includes(k))g.deleteAttribute(k);return mergeGeometries(q)};
 const sph=(r,a=16,b=12)=>new THREE.SphereGeometry(r,a,b), cyl=(a,b,h,n=12)=>new THREE.CylinderGeometry(a,b,h,n);
 // make faces point outward whichever way a profile was drawn
 function outward(g){const p=g.attributes.position,i=g.index.array,a=V3(),b=V3(),c=V3();let v=0;for(let k=0;k<i.length;k+=3){a.fromBufferAttribute(p,i[k]);b.fromBufferAttribute(p,i[k+1]);c.fromBufferAttribute(p,i[k+2]);v+=a.dot(b.cross(c))}if(v<0){for(let k=0;k<i.length;k+=3){const t=i[k];i[k]=i[k+1];i[k+1]=t}const n=g.attributes.normal.array;for(let k=0;k<n.length;k++)n[k]*=-1}return g}

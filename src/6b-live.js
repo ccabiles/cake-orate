@@ -1,0 +1,22 @@
+/* ---------- music in the shop: silence, then better sound systems, then live musicians ---------- */
+// [id, volume, high-pass, low-pass, crackle]. The kitchen always has the full cozy tune
+const SOUND=[['live3',1.1,20,18000,0],['live2',1.1,20,18000,0],['live1',1.05,20,18000,0],['m_ceil',1,30,18000,0],['gram',.8,260,4300,.5],['m_spk',.75,110,7000,0],['m_radio',.5,480,2700,1]];
+const liveOn=()=>S.live===false?0:S.up.live3?3:S.up.live2?2:S.up.live1?1:0;
+const soundNow=()=>SOUND.find(([k])=>S.up[k]&&(liveOn()||!k.startsWith('live')))||null;
+A.place=()=>{if(!A.ctx)return;const c=A.ctx,t=c.currentTime,full=station==='kitchen'||station==='title',s=full?null:soundNow(),T=full?[0,1,20,18000,0]:s||[0,0,20,18000,0];
+  A.pg.gain.setTargetAtTime(T[1],t,.25);A.hp.frequency.setTargetAtTime(T[2],t,.1);A.lp.frequency.setTargetAtTime(T[3],t,.1);A.cr.gain.setTargetAtTime(T[4]*.05,t,.2);
+  const tune=!full&&s&&s[0].startsWith('live')?{live1:3,live2:4,live3:5}[s[0]]:S.tune;if(tune!==A.tune){A.tune=tune;A.step=0}};
+/* the musicians on the little stage */
+const liveG=new THREE.Group();liveG.position.set(3.2,.145,4.34);shop.add(liveG);const PL=[];
+function buildLive(){if(PL.length)return;const wood=phy({color:'#b5652e',roughness:.3,clearcoat:.8}),dk=phy({color:'#3a1f16',roughness:.25,clearcoat:.9}),st=std({color:'#d8dde0',metalness:1,roughness:.3});
+  const body8=(k,d,m)=>{const s=new THREE.Shape(),n=40;for(let i=0;i<=n;i++){const a=i/n*TAU,y=-Math.cos(a),w=.5*Math.abs(Math.sin(a))**.7*(1-.18*y-.3*Math.exp(-(((y-.12)/.3)**2)));const x=Math.sign(Math.sin(a))*w;i?s.lineTo(x*k,y*.62*k):s.moveTo(x*k,y*.62*k)}const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2});return mesh(g,m,0,0,0,new THREE.Group())};
+  const player=(x,z,ry,step)=>{const h=new THREE.Group();h.position.set(x,0,z);h.rotation.y=ry;liveG.add(h);const g=makePerson();h.add(g);const o={h,g,u:g.userData,step,prop:new THREE.Group()};PL.push(o);return o};
+  {const o=player(-.32,-.42,Math.PI+.5,(u,t)=>{const s=Math.sin(t*8.2)*.16;u.Ra.a.rotation.set(-.35,-.55,.12);u.Ra.f.rotation.x=-1.25+s;u.L.a.rotation.set(-.62,-.5,-.34);u.L.f.rotation.x=-1.55+.05*Math.sin(t*1.3);u.head.rotation.x=.16+.05*Math.sin(t*4.1)});
+   const q=o.prop,b=body8(.36,.07,wood);q.add(b);mesh(new THREE.CircleGeometry(.045,26),dk,0,.03,.078,q,false);box(.1,.018,.014,dk,0,-.1,.08,q,false);box(.038,.5,.022,dk,0,.44,.055,q);box(.055,.1,.02,wood,0,.73,.05,q);for(let i=0;i<4;i++)box(.0016,.72,.0016,st,-.012+i*.008,.25,.085,q,false);q.position.set(.02,1.08,.15);q.rotation.set(0,0,1.15);o.u.body.add(q)}
+  {const o=player(.16,.3,Math.PI/2,(u,t)=>{for(const[A,s,f]of[[u.Ra,1,5.3],[u.L,-1,3.1]]){A.a.rotation.set(-.62+.03*Math.sin(t*f*.5),s*.05*Math.sin(t*1.1),s*.1);A.f.rotation.x=-.86+.1*Math.sin(t*f)}u.head.rotation.x=.2+.06*Math.sin(t*2);u.head.rotation.y=-.5+.5*Math.sin(t*.4);u.body.rotation.z=.04*Math.sin(t*1.6)},1);o.sit=1;
+   const q=o.prop;box(1.2,1.16,.32,dk,0,.58,.62,q);box(1.24,.04,.36,dk,0,1.18,.62,q);box(1.16,.07,.24,dk,0,.7,.4,q);box(1.06,.016,.14,white,0,.742,.36,q,false);for(let i=0;i<36;i++)if(![2,6].includes(i%7))box(.012,.018,.085,dark,-.51+i*.0289,.753,.385,q,false);box(.4,.24,.012,white,0,.95,.44,q,false).rotation.x=-.18;box(.5,.05,.28,dk,0,.44,-.04,q);for(const[x,z]of[[-.2,-.14],[.2,-.14],[-.2,.06],[.2,.06]])mesh(cyl(.016,.014,.42,8),dk,x,.21,z,q);mesh(itemGeo('rose',0),ITEMS.rose.mat,-.4,1.26,.6,q).scale.setScalar(.8);o.h.add(q)}
+  {const o=player(-.5,.42,Math.PI-.35,(u,t)=>{u.L.a.rotation.set(-1.25,-.35,-.3);u.L.f.rotation.x=-1.25+.06*Math.sin(t*1.7);u.Ra.a.rotation.set(-.5,-.75,.05);u.Ra.f.rotation.x=-.75+.14*Math.sin(t*6.3);u.head.rotation.x=.08+.06*Math.sin(t*3.1);u.body.rotation.z=.05*Math.sin(t*1.55)},0);
+   const q=o.prop,b=body8(.66,.17,wood);b.position.y=.55;q.add(b);box(.045,.72,.035,dk,0,1.3,.17,q);box(.07,.14,.04,wood,0,1.71,.16,q);box(.12,.02,.03,dk,0,.45,.2,q,false);for(let i=0;i<4;i++)box(.003,1.1,.003,st,-.014+i*.0095,1.05,.2,q,false);mesh(cyl(.008,.004,.14,8),st,0,.07,.08,q);q.position.set(-.1,0,.18);q.rotation.x=-.1;o.h.add(q)}
+  for(const o of PL)bake(o.prop)}
+function applyLive(){const n=liveOn();extra.stage.visible=!!(S.up.live1||S.up.live2||S.up.live3);liveG.visible=n>0;if(n){buildLive();PL.forEach((o,i)=>o.h.visible=n===3||i===n-1)}for(const p of stagePlants)p.visible=!extra.stage.visible;A.place()}
+function stepLive(dt,t){if(!liveG.visible||station==='kitchen')return;for(const o of PL)if(o.h.visible){pose(o.g,o.sit?'sit':'stand',t,dt);if(!calm)o.step(o.u,t)}}

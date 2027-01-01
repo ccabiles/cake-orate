@@ -56,30 +56,109 @@ const lock=(g,k)=>{const e=LV[g]?.[k];return!e||S.lv>=e[0]||(S.keep||0)>=e[1]?0:
 const canMake=t=>t==='floral'?!lock('item','daisy')||!lock('item','rose'):t==='elegant'?!lock('item','pearls')||!lock('item','gold'):t==='tall'?!lock('tiers',2):true;
 const upLock=u=>S.lv>=u[4]||(S.keep||0)>=u[6]?0:u[4];
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-const newsOf=n=>{const a=OPENS.filter(x=>x[0]===n).map(x=>x[3]),u=UPS.filter(x=>x[4]===n).map(x=>x[1].toLowerCase());return[a.length?'New: '+list(a)+'.':'',u.length?'Upgrades you can buy: '+list(u)+'.':''].filter(Boolean).join(' ')};
+const newsOf=n=>{const a=OPENS.filter(x=>x[0]===n).map(x=>x[3]),u=UPS.filter(x=>x[4]===n).map(x=>x[1].toLowerCase());return[a.length?'New: '+list(a)+'.':'',u.length?u.length+' new upgrades to buy.':''].filter(Boolean).join(' ')};
 // [id, name, what it does, cost, level, needs]
 const UPS=[['leak','Mend the leaking roof','No more drips in the shop',15,1,null,1],['rats','Catch the rats','Seals the holes they come through',25,1,null,1],['case2','Second cake place','Show two cakes at once',20,2,null,1],['walls','Plaster the walls','Covers the holes. You can then choose a wall style',35,2,null,1],['lights','Fix the lights','No more flickering',25,3,null,2],['floor','Repair the floor','You can then choose a floor style',45,4,null,2],['case3','Third cake place','Show three cakes at once',45,4,'case2',2],['front','Restore the shop front','Takes the boards off. You can then choose front and awning colors',70,5,null,2],
   ['table1','First table for two','Guests can eat in, and couples come on dates',80,5,null,3],['case6','Full display case','Six places behind glass',130,7,'case3',3],['table2','Second table','Room for more guests',110,10,'table1',4],['deliv','Delivery bike','Phone orders come in, and pay a little extra',120,8,null,4],['bell','Brass shop bell','Guests feel looked after and wait 15% longer',30,3,null,99],['coffee','Coffee machine','Adds coffee to your drinks',140,6,null,99],['party','Party service','Groups come to celebrate, and birthdays need candles',100,9,'table1',4],['room','Open up the dining room','Takes out the old wall for a bigger shop',300,14,'table2',5],['table3','Third table','In the new dining room',150,15,'room',6],['table4','Fourth table','In the new dining room',180,16,'table3',6],
-  ['d_tap','New water pipes','Clean tap water instead of rusty',18,2,null,99],['d_tea','Teapot','Adds tea to your drinks',45,4,null,99],['d_lem','Lemonade jug','Adds fresh lemonade to your drinks',110,8,null,99],['d_choc','Cocoa pot','Adds hot chocolate to your drinks',150,10,null,99],['d_shake','Milkshake maker','Adds strawberry milkshakes to your drinks',190,12,null,99],['d_iced','Iced tea jar','Adds iced fruit tea to your drinks',260,15,null,99],['d_fizz','Fizz fountain','Adds sparkling rose fizz to your drinks',380,18,null,99],['flowers','Flower boxes','Blooms under the window. Guests enjoy their cake a little more',170,11,null,99],['gram','Gramophone','Guests are happy to wait 20% longer',200,12,null,99],['oven','Copper oven','Ingredients cost 20% less',260,13,null,99],
+  ['d_tap','New water pipes','Clean tap water instead of rusty',18,2,null,99],['d_tea','Teapot','Adds tea to your drinks',45,4,null,99],['d_lem','Lemonade jug','Adds fresh lemonade to your drinks',110,8,null,99],['d_choc','Cocoa pot','Adds hot chocolate to your drinks',150,10,null,99],['d_shake','Milkshake maker','Adds strawberry milkshakes to your drinks',190,12,null,99],['d_iced','Iced tea jar','Adds iced fruit tea to your drinks',260,15,null,99],['d_fizz','Fizz fountain','Adds sparkling rose fizz to your drinks',380,18,null,99],['flowers','Flower boxes','Blooms under the window. Guests enjoy their cake a little more',170,11,null,99],['gram','Gramophone','Old records, lovely sound. Guests wait 20% longer',200,12,null,99],['oven','Copper oven','Ingredients cost 20% less',260,13,null,99],
   ['window','Window display','Cakes in the window bring guests in 20% more often',340,17,null,99],['chand','Crystal chandelier','A touch of luxury. Your prices rise by 6%',480,18,null,99],['fount','Chocolate fountain','Guests enjoy their cake even more',650,19,null,99],['statue','Golden cake statue','The pride of the town. Good opinions spread twice as fast',1000,20,null,99]];
+// the rest of each level's upgrades: toppings, looks, things for the shop, services and music
+UPS.push(["mat","Welcome mat","A tidy way in. Guests wait 5% longer",10,1,null,99],
+  ["jar","Flower jar","Fresh flowers by the till. Guests enjoy their cake a little more",10,1,null,99],
+  ["i_marsh","Marshmallows","A soft new topping, in any color",5,1,null,99],
+  ["bunting","Paper bunting","Cheerful flags across the front. Guests come 3% more often",14,2,null,99],
+  ["i_popcorn","Caramel popcorn","A crunchy new topping",8,2,null,99],
+  ["clock","Wall clock","It shows the real time. Guests wait 5% longer",19,3,null,99],
+  ["i_hearts","Sugar hearts","A sweet new topping, in any color",10,3,null,99],
+  ["i_starsp","Star sprinkles","Sprinkles for guests who like a colorful cake",10,3,null,99],
+  ["m_radio","Little radio","The first music in your shop. A bit crackly. Guests wait 4% longer",21,3,null,99],
+  ["i_orange","Orange slices","A topping for guests who like fruit",14,4,null,99],
+  ["cookies","Cookie jar","A free bite while guests choose. Guests enjoy their cake a little more",25,4,null,99],
+  ["curtains","Velvet curtains","Soft pink drapes on the window. Guests enjoy their cake a little more",30,5,null,99],
+  ["i_gummy","Gummy bears","A chewy new topping, in any color",17,5,null,99],
+  ["y_ging","Gingham wallpaper","A new look for your walls",29,5,null,99],
+  ["i_grapes","Grapes","A topping for guests who like fruit",21,6,null,99],
+  ["i_silver","Silver balls","Shiny sprinkles for elegant cakes",21,6,null,99],
+  ["coat","Coat stand","Guests settle in. Guests wait 5% longer",40,6,null,99],
+  ["y_herr","Herringbone floor","A new look for your floor",40,6,null,99],
+  ["i_pretzel","Pretzels","A salty, crunchy new topping",26,7,null,99],
+  ["photos","Photo wall","Happy guests tell their friends. Good word spreads 5% faster",45,7,null,99],
+  ["s_mint","Mint scallop stand","A new cake stand",30,7,null,99],
+  ["loyal","Loyalty cards","A stamp for every slice. Guests come 4% more often",45,7,null,99],
+  ["i_lolly","Lollipops","A tall new topping, in any color",30,8,null,99],
+  ["toys","Toy corner","Families visit more often",55,8,null,99],
+  ["y_pist","Pistachio counter","A new look for your counter",50,8,null,99],
+  ["m_spk","Bookshelf speakers","Clear, warm music for the whole shop. Guests wait 4% longer",65,8,null,99],
+  ["i_bow","Sugar bows","A pretty new topping, in any color",35,9,null,99],
+  ["balloons","Balloon bunch","Parties pay 15% more",65,9,null,99],
+  ["i_heartsp","Heart sprinkles","Sprinkles for guests who like a colorful cake",35,9,null,99],
+  ["tips","Tip jar","Guests leave a little extra, about 4%",65,9,null,99],
+  ["i_kiwi","Kiwi slices","A topping for guests who like fruit",40,10,null,99],
+  ["rug","Round rug","Cozy underfoot. Guests enjoy their cake a little more",75,10,null,99],
+  ["y_mintw","Mint stripe wallpaper","A new look for your walls",70,10,null,99],
+  ["i_butterfly","Sugar butterflies","A delicate new topping, in any color",45,11,null,99],
+  ["mirror","Gold mirror","Guests like to check for crumbs. Guests wait 5% longer",85,11,null,99],
+  ["i_petals","Petal sprinkles","Soft petals for guests who like flowers",45,11,null,99],
+  ["advert","Newspaper advert","The whole town reads about you. Guests come 5% more often",85,11,null,99],
+  ["i_tulip","Tulips","A topping for guests who like flowers",55,12,null,99],
+  ["neon","Neon cake sign","It glows all the way down the street. Guests come 4% more often",95,12,null,99],
+  ["y_rose","Rose mosaic floor","A new look for your floor",95,12,null,99],
+  ["i_wafer","Wafer rolls","A topping for guests who like chocolate",60,13,null,99],
+  ["s_copper","Copper stand","A new cake stand",80,13,null,99],
+  ["pans","Copper pans","Good tools waste less. Ingredients cost 4% less",110,13,null,99],
+  ["deliv2","Second delivery bike","Phone orders pay 20% more",120,13,"deliv",99],
+  ["i_seashell","Sugar seashells","A seaside topping, in any color",65,14,null,99],
+  ["books","Bookcase","Something to read. Guests wait 6% longer",120,14,null,99],
+  ["y_stars","Starry night wallpaper","A new look for your walls",110,14,null,99],
+  ["chair","Cozy armchair","The softest corner of the shop. Guests enjoy their cake a little more",120,14,null,99],
+  ["i_sunflower","Sunflowers","A topping for guests who like flowers",75,15,null,99],
+  ["fish","Fish tank","Guests love to watch the fish. Guests wait 7% longer",145,15,null,99],
+  ["i_pistachio","Chopped pistachios","A crunchy green sprinkle",75,15,null,99],
+  ["i_sugarstar","Star toppers","A tall sugar star for the top of a cake",80,16,null,99],
+  ["fire","Fireplace","A crackling fire in the corner. Guests enjoy their cake a little more",175,16,null,99],
+  ["y_rosg","Rose gold counter","A new look for your counter",135,16,null,99],
+  ["s_porc","Painted porcelain stand","A new cake stand",105,16,null,99],
+  ["m_ceil","Ceiling speakers","Rich sound in every corner. Guests wait 5% longer",175,16,null,99],
+  ["i_fig","Figs","A topping for guests who like fruit",85,17,null,99],
+  ["cat","Shop cat","It naps by the door and everyone adores it. Guests enjoy their cake a little more. good word spreads 5% faster",175,17,null,99],
+  ["i_confetti","Confetti","Sprinkles for guests who like a colorful cake",85,17,null,99],
+  ["y_sakura","Cherry blossom wallpaper","A new look for your walls",145,17,null,99],
+  ["i_swan","Sugar swan","An elegant topper",95,18,null,99],
+  ["sconce","Wall lamps","A warm glow all round. Prices rise by 2%",175,18,null,99],
+  ["y_marbf","White marble floor","A new look for your floor",175,18,null,99],
+  ["live1","Live guitarist","A musician plays on a little stage. Guests come 5% more often. Guests enjoy their cake a little more",240,18,null,99],
+  ["i_gem","Sugar gems","A sparkling topping, in any color",105,19,null,99],
+  ["live2","Live pianist","A piano, and someone who can play it. Guests come 5% more often. Guests enjoy their cake a little more",270,19,"live1",99],
+  ["s_royal","Royal gold stand","A new cake stand",155,19,null,99],
+  ["y_crys","Crystal display","A new look for your cake display",170,19,null,99],
+  ["i_horn","Unicorn horns","A magical golden topper",110,20,null,99],
+  ["carpet","Red carpet","Every guest is a star. Your prices rise. Prices rise by 4%",240,20,null,99],
+  ["i_glitter","Edible glitter","Everything sparkles",110,20,null,99],
+  ["y_gild","Gilded wall panels","A new look for your walls",200,20,null,99],
+  ["live3","Live band","Guitar, piano and double bass together. Guests come 6% more often. Guests enjoy their cake a little more",330,20,"live2",99]);
+// small lasting effects, added up over everything bought
+const FX={"mat":{"wait":0.05},"jar":{"op":0.01},"bunting":{"gap":0.03},"clock":{"wait":0.05},"m_radio":{"wait":0.04},"cookies":{"op":0.01},"curtains":{"op":0.01},"coat":{"wait":0.05},"photos":{"buzz":0.05},"loyal":{"gap":0.04},"m_spk":{"wait":0.04},"rug":{"op":0.01},"mirror":{"wait":0.05},"advert":{"gap":0.05},"neon":{"gap":0.04},"pans":{"cost":0.04},"books":{"wait":0.06},"chair":{"op":0.015},"fish":{"wait":0.07},"fire":{"op":0.02},"m_ceil":{"wait":0.05},"cat":{"op":0.02,"buzz":0.05},"sconce":{"price":0.02},"live1":{"gap":0.05,"op":0.01},"live2":{"gap":0.05,"op":0.01},"carpet":{"price":0.04},"live3":{"gap":0.06,"op":0.015}},fx=k=>{let a=0;for(const id in FX)if(S.up[id])a+=FX[id][k]||0;return a};
 UPS.sort((a,b)=>a[4]-b[4]);
+const UPG={};for(const u of UPS)UPG[u[0]]=u;
+// 0 when it can be used, 1 when it is for sale, 2 when it belongs to a later level
+const gate=id=>!UPG[id]||S.up[id]?0:upLock(UPG[id])?2:1;
 /* ---------- bigger upgrades you can see in the shop ---------- */
 const extra={};for(const k of['bell','coffee','flowers','gram','oven','window','chand','fount','statue'])shop.add(extra[k]=new THREE.Group());
 {const gold=std({envMapIntensity:2.2,color:'#ffc94d',metalness:1,roughness:.2}),cop=std({envMapIntensity:2,color:'#d07a4c',metalness:1,roughness:.27}),choc=phy({color:'#3d1d10',roughness:.12,clearcoat:1}),G=extra,put=(k,x,y,z,r=0)=>{G[k].position.set(x,y,z);G[k].rotation.y=r;return G[k]};
  let g=put('bell',1.42,.95,-.06);mesh(cyl(.06,.065,.015,24),surf.walnut,0,.008,0,g);mesh(lathe([[.05,.015],[.052,.03],[.042,.058],[.02,.072],[.0001,.074]],28),gold,0,0,0,g);mesh(sph(.009,10,8),gold,0,.08,0,g);
  g=put('coffee',-1.72,.95,-.02,Math.PI);box(.42,.06,.32,steel,0,.03,0,g);box(.42,.16,.2,cop,0,.35,-.05,g);box(.36,.28,.1,steel,0,.18,-.1,g);box(.44,.025,.34,steel,0,.44,0,g);for(const x of[-.1,.1]){mesh(cyl(.03,.03,.05,16),steel,x,.25,.06,g);box(.02,.018,.12,dark,x,.235,.13,g);mesh(lathe([[.0001,0],[.02,0],[.032,.05],[.029,.05],[.0001,.008]],18),white,x,.06,.06,g)}mesh(cyl(.006,.006,.16,8),steel,.2,.2,.1,g);for(let i=0;i<4;i++)mesh(lathe([[.0001,0],[.022,0],[.036,.045],[.033,.045],[.0001,.008]],18),white,-.14+i*.092,.455,0,g);mesh(sph(.05,20,12),gold,0,.51,-.1,g).scale.y=.6;
- g=G.flowers;for(const x of[-2.35,-.25]){box(.8,.24,.24,surf.walnut,x,.12,5.08,g);box(.82,.03,.26,brass,x,.235,5.08,g);for(const q of[-.24,0,.24]){const p=plant(x+q,5.08,.72,g,['#f48aa4','#fff','#ffd0da','#c5a2e8','#ffd76a']);p.position.y=.08}}
+ g=G.flowers;for(const x of[-1.8,0]){box(.7,.24,.24,surf.walnut,x,.12,5.08,g);box(.72,.03,.26,brass,x,.235,5.08,g);for(const q of[-.2,0,.2]){const p=plant(x+q,5.08,.72,g,['#f48aa4','#fff','#ffd0da','#c5a2e8','#ffd76a']);p.position.y=.08}}
  g=put('gram',3.45,0,.75,-Math.PI/2);box(.5,.04,.42,surf.walnut,0,.68,0,g);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])mesh(cyl(.018,.012,.66,10),surf.walnut,a*.2,.33,b*.16,g);box(.34,.13,.3,surf.oak,0,.765,0,g);box(.36,.015,.32,brass,0,.835,0,g);mesh(cyl(.13,.13,.01,36),dark,0,.85,.01,g);mesh(cyl(.045,.045,.012,24),std({color:'#b5204f'}),0,.851,.01,g);{const h=mesh(lathe([[.012,0],[.016,.08],[.03,.18],[.07,.28],[.15,.35],[.2,.37],[.15,.345],[.065,.27],[.02,.17]],36),std({envMapIntensity:2,color:'#ffc94d',metalness:1,roughness:.25,side:2}),0,1.02,-.1,g);h.rotation.x=.75;mesh(cyl(.011,.011,.22,10),gold,0,.94,-.1,g)}
  g=put('oven',-3.1,0,-3);box(.96,.72,.04,cop,0,.55,.345,g);box(.64,.34,.02,phy({color:'#2a1612',roughness:.08}),0,.5,.372,g);box(.5,.16,.01,new THREE.MeshBasicMaterial({color:'#ff9a3c',transparent:true,opacity:.55}),0,.42,.384,g,false);box(.62,.03,.04,gold,0,.74,.4,g);for(let i=0;i<4;i++)mesh(cyl(.026,.026,.03,18).rotateX(Math.PI/2),gold,-.27+i*.18,.84,.375,g);mesh(lathe([[.5,0],[.5,.04],[.4,.2],[.16,.38],[.13,.5],[.0001,.5]],4),cop,0,1.0,-.02,g).rotation.y=Math.PI/4;mesh(cyl(.1,.1,1.55,24),cop,0,2.25,-.02,g);for(const y of[1.55,2.3])mesh(cyl(.108,.108,.03,24),gold,0,y,-.02,g);
- g=put('window',-1.3,0,4.92);mesh(cyl(.5,.5,.035,48),surf.marble,0,.76,0,g);mesh(cyl(.505,.505,.014,48),gold,0,.738,0,g);mesh(cyl(.05,.05,.72,18),gold,0,.37,0,g);mesh(lathe([[.0001,.05],[.1,.05],[.3,.02],[.3,0],[.0001,0]],36),gold,0,0,0,g);
+ g=put('window',-.9,0,4.92);mesh(cyl(.5,.5,.035,48),surf.marble,0,.76,0,g);mesh(cyl(.505,.505,.014,48),gold,0,.738,0,g);mesh(cyl(.05,.05,.72,18),gold,0,.37,0,g);mesh(lathe([[.0001,.05],[.1,.05],[.3,.02],[.3,0],[.0001,0]],36),gold,0,0,0,g);
  const show=[[-.24,.06,'#f6b3c4',[.15,.1]],[.25,.04,'#bcd79c',[.15]],[0,-.2,'#fff3e2',[.17,.125,.08]]];for(const[x,z,c,rs]of show){mesh(cyl(.19,.19,.012,40),gold,x,.79,z,g);mesh(cyl(.05,.08,.06,20),gold,x,.805,z,g);let y=.8;for(const r of rs){mesh(lathe([[.0001,0],[r,0],[r+.004,.02],[r,.1],[r-.015,.115],[.0001,.115]],44),std({color:c,roughness:.55}),x,y,z,g);for(let i=0;i<12;i++){const a=i*TAU/12;mesh(sph(.016,8,6),white,x+Math.cos(a)*(r-.018),y+.118,z+Math.sin(a)*(r-.018),g)}y+=.115}mesh(itemGeo('strawberry',0),M.berry,x,y+.01,z,g).scale.setScalar(.35)}
  g=put('chand',-.4,2.3,3.1);mesh(cyl(.008,.008,.55,8),gold,0,.42,0,g,false);mesh(lathe([[.0001,-.16],[.03,-.12],[.05,-.02],[.02,.06],[.035,.14],[.0001,.18]],24),gold,0,0,0,g,false);const cr=phy({color:'#ffffff',roughness:.02,metalness:.1,transparent:true,opacity:.75,clearcoat:1,envMapIntensity:2.5}),fl=new THREE.MeshBasicMaterial({color:'#ffe2ac',toneMapped:false}),dr=[];for(const[r,y,n]of[[.46,-.04,10],[.25,.1,6]]){mesh(new THREE.TorusGeometry(r,.009,8,56).rotateX(Math.PI/2),gold,0,y,0,g,false);for(let i=0;i<n;i++){const a=i*TAU/n,x=Math.cos(a)*r,z=Math.sin(a)*r;mesh(cyl(.012,.012,.07,10),white,x,y+.04,z,g,false);mesh(sph(.016,10,8),fl,x,y+.088,z,g,false).scale.y=1.5;const arm=mesh(cyl(.006,.006,r,6).rotateZ(Math.PI/2),gold,x/2,y,z/2,g,false);arm.rotation.y=-a;for(let k=1;k<=3;k++)dr.push(at(x,y-.035*k,z))}}for(let i=0;i<30;i++){const a=i*TAU/30;dr.push(at(Math.cos(a)*.34,-.09-.05*Math.sin(i*1.7)**2,Math.sin(a)*.34))}const ci=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.016),cr,dr.length);dr.forEach((m,i)=>ci.setMatrixAt(i,m));g.add(ci);
  g=put('fount',-1.14,.95,-.05);mesh(lathe([[.0001,0],[.16,0],[.17,.05],[.15,.06],[.0001,.03]],44),steel,0,0,0,g);mesh(cyl(.145,.145,.012,44),choc,0,.045,0,g);mesh(cyl(.02,.03,.42,20),steel,0,.24,0,g);for(const[y,r,h]of[[.17,.12,.1],[.29,.085,.09],[.4,.05,.07]]){mesh(lathe([[.0001,y+.012],[r*.7,y+.01],[r,y],[r+.01,y-.02],[r+.006,y-h],[r-.004,y-h],[r-.002,y-.02],[.0001,y-.012]],44),choc,0,0,0,g)}mesh(sph(.028,18,12),choc,0,.43,0,g);for(let i=0;i<7;i++){const a=i*TAU/7;mesh(itemGeo('strawberry',0),M.berry,Math.cos(a)*.215,.012,Math.sin(a)*.215,g).scale.setScalar(.28)}
- g=put('statue',2.75,0,4.05,Math.PI+.5);mesh(cyl(.3,.34,.1,40),surf.marble,0,.05,0,g);mesh(cyl(.24,.26,.6,40),surf.marble,0,.4,0,g);mesh(cyl(.3,.27,.07,40),surf.marble,0,.73,0,g);let y=.77;for(const r of[.24,.175,.11]){mesh(lathe([[.0001,0],[r,0],[r+.012,.02],[r,.045],[r,.15],[r-.02,.175],[.0001,.175]],48),gold,0,y,0,g);for(let i=0;i<14;i++){const a=i*TAU/14;mesh(sph(r*.12,10,8),gold,Math.cos(a)*(r-.02),y+.175,Math.sin(a)*(r-.02),g)}y+=.175}mesh(itemGeo('crown',0),gold,0,y+.01,0,g).scale.setScalar(.55)}
+ g=put('statue',.72,0,4.95,Math.PI+.3);mesh(cyl(.3,.34,.1,40),surf.marble,0,.05,0,g);mesh(cyl(.24,.26,.6,40),surf.marble,0,.4,0,g);mesh(cyl(.3,.27,.07,40),surf.marble,0,.73,0,g);let y=.77;for(const r of[.24,.175,.11]){mesh(lathe([[.0001,0],[r,0],[r+.012,.02],[r,.045],[r,.15],[r-.02,.175],[.0001,.175]],48),gold,0,y,0,g);for(let i=0;i<14;i++){const a=i*TAU/14;mesh(sph(r*.12,10,8),gold,Math.cos(a)*(r-.02),y+.175,Math.sin(a)*(r-.02),g)}y+=.175}mesh(itemGeo('crown',0),gold,0,y+.01,0,g).scale.setScalar(.55)}
 const SKILLS=[['charm','Charm','Guests wait 30% longer'],['trade','Good trader','Prices rise by 6%'],['fame','Word of mouth','Popularity grows 25% faster'],['thrift','Thrifty baker','Ingredients cost 15% less']];
 const FAULTS=['leak','rats','walls','lights','floor','front'];
 const condition=()=>FAULTS.filter(k=>S.up[k]).length/FAULTS.length,sk=k=>S.skill[k]||0,tablesN=()=>[1,2,3,4].filter(n=>S.up['table'+n]).length,capN=()=>S.up.case6?6:S.up.case3?3:S.up.case2?2:1;
-function applyGrowth(){for(const k in extra)extra[k].visible=!!S.up[k];for(const k of FAULTS)ruin[k].visible=!S.up[k];partition.visible=!S.up.room;ruin.walls.children.forEach((m,i)=>{if(i<3)m.visible=!S.up.room});S.style.seats=tablesN();const n=capN();
-  steps[1].visible=n>3;steps[0].scale.x=n>1?1:.3;glassG.userData.on=n>3;glassG.visible=n>3&&!!OPT.display[S.style.display][3].glass;awn.visible=!!S.up.front&&!!OPT.awning[S.style.awning][3];signM.rotation.z=S.up.front?0:-.045;signM.position.y=S.up.front?2.97:2.93;patch.visible=!!S.up.front;
+function applyGrowth(){for(const k in extra)extra[k].visible=!!S.up[k];extra.pipe.visible=!S.up.d_tap;leftG.position.x=S.up.room?-4:-2.2;for(const k of FAULTS)ruin[k].visible=!S.up[k];partition.visible=!S.up.room;ruin.walls.children.forEach((m,i)=>{if(i<3)m.visible=!S.up.room});S.style.seats=tablesN();const n=capN();
+  steps[1].visible=n>3;steps[0].scale.x=n>1?1:.3;glassG.userData.on=n>3;glassG.visible=n>3&&!!OPT.display[S.style.display][3].glass;awn.visible=!!S.up.front&&!!OPT.awning[S.style.awning][3];applyLive();signM.rotation.z=S.up.front?0:-.045;signM.position.y=S.up.front?2.97:2.93;patch.visible=!!S.up.front;
   facM.map=S.up.front?null:grime2;facM.needsUpdate=true}
 const grime2=tex(256,256,(g,w,h)=>{fill(g,'#d8cbbd',w,h);speck(g,w,h,120,['#b8a48f','#f6eee2','#a5907c'],2,12)},1,1);
