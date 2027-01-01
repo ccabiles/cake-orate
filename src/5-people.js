@@ -10,7 +10,7 @@ function faceShape(fem){const f={j:fem?rnd(.26,.34):rnd(.14,.24),ch:rnd(.008,.01
     +.0045*gs(x,y,0,-.055,.03,.014)-.004*gs(x,y,0,-.077,.02,.006)+f.ch*gs(x,y,0,-.099,.024,.016)-.004*gs(X,y,.03,-.045,.008,.02)};
   f.z=(x,y)=>{const S=f.pr(y);return.108*S*Math.sqrt(Math.max(.02,1-(x/f.tap(y)/f.rx/S)**2))+f.d(x,y)};
   // the lower half is fuller than an egg, as a jaw is
-  f.pr=y=>Math.pow(Math.max(.02,1-(y/.13)**2),y<0?.5-.13*sst(0,-.04,y):.5);return f}
+  f.pr=y=>Math.pow(Math.max(.02,1-(y/.13)**2),y<0?.5+((f.lowP??.37)-.5)*sst(0,-.04,y):.5);return f}
 function faceGeo(f,fem,inflate){const nu=70,nv=60,P=[],C=[],U=[],ix=[],up=t=>.42*t+.58*t*t*t;for(let j=0;j<=nv;j++){const b=j/nv*2-1,th=Math.PI/2+Math.PI/2*(b<0?-1:1)*Math.min(1,.55*Math.abs(b)+.45*Math.abs(b)**2.2),cy=Math.cos(th),sy=f.pr(.13*cy)*(j&&j<nv?1:0);for(let i=0;i<=nu;i++){const ph=Math.PI*up(i/nu*2-1);let y=.13*cy,x=Math.sin(ph)*sy*f.rx*f.tap(y),z=Math.cos(ph)*sy*.108;const fr=sst(.1,.55,Math.cos(ph)*sy);z+=f.d(x,y)*fr;if(z<0)z*=1.02;
       const X=Math.abs(x);let m=1;if(inflate){m=sst(-.03,-.052,y-.35*Math.max(0,X-.03))*sst(-.35,.1,Math.cos(ph))*(1-.95*gs(x,y,0,-.058,.026,.0085));const k=-.008+(.0165+.0035*Math.sin(ph*46+9*Math.sin(y*60))*sst(.3,.9,m))*m,l=Math.hypot(x,y+.02,z)||1;x+=x/l*k;y+=(y+.02)/l*k;z+=z/l*k}P.push(x,y,z);
       U.push(i/nu*5,j/nv*3);if(!inflate)C.push(...skinTone(f,x,y,fr,ph))
@@ -32,16 +32,16 @@ function makePerson(judge,kid,dress){dress??={sig:Math.random()*1e9|0,n:0};
   if(fem&&Math.random()<.5)for(let i=0;i<9;i++)Math.random();
   P(cyl(.045,.055,.1,14),sk,0,1.46,0,body);
   const head=new THREE.Group();head.position.set(0,1.625,0);head.scale.setScalar(kid?1.62:1.2);if(kid)head.position.y=1.68;body.add(head);
-  const grey=!judge&&!kid&&hc.color.getHexString()==='8d8687',F=faceMore(faceShape(fem),dress.sig,fem,!!kid,grey,judge),fm=sk.clone();fm.vertexColors=true;fm.roughness=.5;const U=g.userData;U.skinM=[P(faceGeo(F,fem),fm,0,0,0,head)];U.eyes=[];U.lows=[];U.gp=gaitOf(dress.sig,!!kid,grey||judge,fem);
+  const grey=!judge&&!kid&&hc.color.getHexString()==='8d8687',F=faceMore(faceShape(fem),dress.sig,fem,!!kid,grey,judge),fm=sk.clone();fm.vertexColors=true;fm.roughness=.5;const U=g.userData;head.scale.multiply(V3(...F.hs));head.position.y+=(kid?.21:.156)*(F.hs[1]-1)*.9;U.skinM=[P(faceGeo(F,fem),fm,0,0,0,head)];U.eyes=[];U.lows=[];U.gp=gaitOf(dress.sig,!!kid,grey||judge,fem);
   const tone=(c,k)=>sk.color.clone().lerp(new THREE.Color(c),k),lidM=std({color:fem?tone('#8a4a58',.28):tone('#5a2a1c',.14),roughness:.6}),lash=new THREE.MeshBasicMaterial({color:'#1c110e'}),iris=eyeMat(pick(['#6b4326','#4f7a4a','#3f78a8','#7d5a34']));
   for(const s of[-1,1]){const ear=P(earGeo(s,F.ear),sk,s*(F.rx-.0015),-.004,-.006,head);ear.rotation.y=-s*.22;
-    const ez=F.z(F.ew,.012)-.0128,eye=new THREE.Group();eye.position.set(s*F.ew,.011,ez);eye.scale.setScalar(F.es);eye.rotation.z=s*F.et;head.add(eye);const e=P(new THREE.SphereGeometry(.0195,20,14),iris,0,0,0,eye);e.castShadow=false;U.eyes.push(e);
+    const ez=F.z(F.ew,.012)-.0128,eye=new THREE.Group();eye.position.set(s*F.ew,.011,ez);eye.scale.setScalar(F.es*Math.cbrt(F.hs[0]*F.hs[1]*F.hs[2])).divide(V3(...F.hs));eye.rotation.z=s*F.et;head.add(eye);const e=P(new THREE.SphereGeometry(.0195,20,14),iris,0,0,0,eye);e.castShadow=false;U.eyes.push(e);
     const lid=new THREE.Group();lid.rotation.x=-.12;eye.add(lid);P(new THREE.SphereGeometry(.0211,18,8,0,TAU,0,1.25),lidM,0,0,0,lid);const ln=P(new THREE.TorusGeometry(.0201,fem?.0021:.0014,6,26),lash,0,.0066,0,lid);ln.rotation.x=Math.PI/2;ln.castShadow=false;(g.userData.lids??=[]).push(lid);
     const low=P(new THREE.SphereGeometry(.0206,16,6,0,TAU,2.15,1),sk,0,0,0,eye);low.rotation.x=-.05;low.castShadow=false;U.lows.push(low);if(F.lx)for(let i=0;i<5;i++){const a=(.1+i*.2)*1.15,c=P(new THREE.ConeGeometry(.0009,.0075*F.lx*(.6+.4*i/4),4),lash,s*Math.sin(a)*.0206,.0066,Math.cos(a)*.0206,lid);c.rotation.set(1.15*Math.cos(a),0,-s*1.15*Math.sin(a));c.castShadow=false}
     const by=fem?.0495:.0475,bc=V3(s*.037,by,F.z(.037,by)),bg=new THREE.Group(),bp=(x,y)=>V3(s*x,y,F.z(x,y)+.0015).sub(bc);bg.position.copy(bc);head.add(bg);P(taper([bp(.018,by+.0005),bp(.03,by+.004+F.arch),bp(.045,by+.0045+F.arch),bp(.0595,by-.003)],(fem?.0036:.0052)*F.bt,1.1),hc,0,0,0,bg).castShadow=false;(g.userData.brows??=[]).push({g:bg,s,y:by})}
   {const c=tone(fem?'#b3243f':'#9c3a3c',fem?.6:.4);U.mouth=P(lipsGeo(F,c,sk.color),phy({vertexColors:true,roughness:.42,clearcoat:fem?.35:.12,side:2}),0,0,0,head);U.mouth.castShadow=false}
   // hair
-  const style=judge?'bun':fem?pick(['bob','long','bun','curl']):pick(kid?['short','short','curl','cap']:['short','short','curl','bald','cap']),curls=[];curls.judge=judge;
+  const style=judge?'bun':fem?pick(['bob','long','bun','curl']):pick(kid?['short','short','curl','cap']:['short','short','curl','bald','cap']),curls=[];curls.judge=judge;if(style==='bald'){const k=Math.min(1,.97/F.hs[1]);head.scale.y*=k;head.position.y-=.156*F.hs[1]*(1-k);head.scale.x*=1.03}
   if(style==='curl')for(let i=0;i<46;i++){const a=rnd(TAU),t=Math.acos(rnd(-.15,1)),x=Math.sin(t)*Math.cos(a),y=Math.cos(t),z=Math.sin(t)*Math.sin(a);if(z>.35&&y<.55)continue;curls.push([x*.1,y*.125+.01,z*.1-.01,rnd(.024,.034)])}
   const outfit=judge?{acc:new Set()}:seeded((dress.sig^Math.imul((dress.n||0)+1,0x9E3779B1))>>>0,()=>{const o=planOutfit('#'+topM.color.getHexString(),dress,fem,!!kid,!['cap','bun','curl'].includes(style));o.next=Math.random()*4294967295>>>0;return o});
   if(style!=='bald')hairDo(P,head,hc,style,fem,!!kid,dress.sig,outfit,curls);

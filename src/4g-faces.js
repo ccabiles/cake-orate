@@ -1,10 +1,17 @@
 /* ---------- heads: what makes one face differ from the next, a mouth that moves, ears and hair ---------- */
 // traits come from the person's own number, so a regular always looks the same. f is the basic shape from faceShape
+// line: width from the eyes (first) down to the chin (last), against a plain egg. p: lower is a flatter, squarer chin
+const HEADS={oval:{w:.97,h:1.04,d:1,p:.42,fl:1,chin:0,sq:0,bone:0,line:[1,1,.98,.94,.88,.82,.78]},round:{w:1.13,h:.93,d:1.04,p:.4,fl:1.35,chin:-.004,sq:0,bone:0,line:[1,1.02,1.03,1.01,.97,.93,.9]},
+  long:{w:.87,h:1.17,d:.99,p:.36,fl:.55,chin:.003,sq:.15,bone:.002,line:[1,.99,.97,.94,.9,.85,.8]},square:{w:1.05,h:1.03,d:1.03,p:.27,fl:.6,chin:.003,sq:.8,bone:.001,line:[1,1,1.01,1.03,1.04,.98,.84]},
+  heart:{w:1.07,h:1.01,d:1,p:.5,fl:.85,chin:.005,sq:0,bone:.003,top:.03,line:[1,.99,.93,.83,.71,.6,.52]},full:{w:1.05,h:.98,d:1.05,p:.34,fl:1.6,chin:-.002,sq:.1,bone:-.002,top:-.04,line:[1,1.05,1.11,1.14,1.1,1.02,.95]},
+  wedge:{w:.97,h:1.09,d:1,p:.38,fl:.45,chin:.006,sq:.25,bone:.005,top:-.05,line:[1,1.02,.97,.86,.76,.69,.64]}};
 function faceMore(f,sig,fem,kid,elder,judge){seeded(sig^0xFACE5,()=>{f.sq=rnd(0,fem?.45:1);f.fl=kid?1.15:rnd(.1,1)*(elder?.55:1);f.hump=kid?-.002:rnd(-.0025,.0035);f.tip=kid?.004:rnd(-.005,.005);f.mw=rnd(.0235,.028);f.es=(kid?1.14:fem?1.07:1)*rnd(.95,1.06);f.et=rnd(-.1,.17);f.cleft=fem||kid?0:Math.max(0,rnd(-1,1));f.old=elder||judge?rnd(.75,1):kid?0:rnd(0,.3);f.bt=rnd(.82,1.3)*(kid?.78:1);f.arch=rnd(-.0015,.0035);f.stub=!fem&&!kid&&!judge&&Math.random()<.4?rnd(.4,1):0;f.lip=rnd(.85,1.3);f.lx=fem?rnd(.45,.95):0;f.ear=rnd(.9,1.14);f.nz=kid?.7:rnd(.88,1.2)});
   // friendlier on purpose: bigger eyes, a small soft nose, a rounder jaw, full cheeks and light brows
   f.es*=1.3;f.et=.02+f.et*.5;f.ew+=.0015;f.j*=.5;f.sq*=.4;f.fl=.55+f.fl*.75;f.nz*=.68;f.nw*=.88;f.hump*=.4;f.old*=.55;f.cleft*=.4;f.bt*=.78;f.br*=.5;f.ch*=.75;f.arch+=.0015;f.stub*=.7;
   if(kid){f.nl*=.74;f.nw*=.88;f.br*=.4;f.j=Math.min(f.j,.2)}const nl=f.nl*f.nz;
-  f.tap=y=>1-f.j*Math.pow(sst(0,1,clamp(-y/.13)),1+.9*f.sq);
+  // the whole head: how wide, tall and deep it is, and the line from the cheekbones to the chin
+  const H=seeded(sig^0x5EAD,()=>({...HEADS[pick(kid?['round','full','round','heart','oval']:fem?['round','oval','long','heart','full','wedge','heart','oval']:['round','oval','long','square','full','wedge','square','long'])],k:rnd(.965,1.035),q:rnd(.97,1.03),e:rnd(-.0016,.0022)}));if(judge)Object.assign(H,HEADS.oval);f.hs=[H.w*H.k,H.h*H.q,H.d];f.ew+=H.e;f.fl*=H.fl;f.ch+=H.chin;f.lowP=H.p;f.sq=Math.min(f.sq,.1)+H.sq;f.ck+=H.bone;
+  const LN=H.line,lerpL=y=>{const t=clamp(-y/.13)*6,i=Math.min(5,t|0),a=LN[Math.max(0,i-1)],b=LN[i],c=LN[i+1],d=LN[Math.min(6,i+2)],u=t-i;return b+.5*u*(c-a+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a)))};f.tap=y=>y>=0?1+(H.top||0)*Math.sin(Math.PI*clamp(y/.13)):lerpL(y);
   // distance to the fold that runs from the nose to the corner of the mouth
   const fold=(X,y)=>{const ax=.0165,ay=-.03,bx=.033,by=-.062,t=clamp(((X-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2)),dx=X-ax-t*(bx-ax),dy=y-ay-t*(by-ay);return Math.exp(-(dx*dx+dy*dy)/(.0042**2))*Math.sin(Math.PI*(.15+.75*t))};f.fold=fold;
   f.d=(x,y)=>{const X=Math.abs(x);return-.0145*gs(X,y,f.ew,.012,.0215*f.es,.0155*f.es)+f.br*gs(X,y,.032,.041,.026,.0095)+.0016*gs(X,y,f.ew,.029,.019,.004)+f.ck*gs(X,y,.06,-.012,.022,.018)+.0062*f.fl*gs(X,y,.05,-.038,.024,.026)
