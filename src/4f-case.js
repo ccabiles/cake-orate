@@ -15,7 +15,7 @@ function glassCase(g,o){const{n}=o,w=n>1?.72:.235,zb=-.335,zf=n>3?.37:.05,H=n>3?
   bar(w*2+.014,.016,.016,0,y0+H,zb);bar(w*2+.014,.014,.014,0,y0+.004,zf);if(!o.curve)bar(w*2,.006,.006,0,y0+H,zf,edgeM);
   if(o.light){bar(w*1.9,.012,.02,0,y0+H-.012,zf-(o.curve?.17:.03),ledM);const q=add(new THREE.PlaneGeometry(w*1.96,H*.95),warmM);q.position.set(0,y0+H*.5,zf-.02);q.renderOrder=2;for(const s of[-1,1])bar(.008,H*.9,.008,s*(w-.018),y0+H*.48,zb+.02,ledM)}
   if(o.cool){const q=add(new THREE.PlaneGeometry(w*2,.17),frostM);q.position.set(0,y0+.085,zf-.006);q.renderOrder=2;bar(w*1.96,.007,.01,0,y0+.01,zb-.006,iceM);const m=mesh(cyl(.034,.034,.014,28),trimM,w-.05,y0+H+.03,zb,g,false);m.rotation.x=Math.PI/2;const f=mesh(new THREE.CircleGeometry(.028,24),new THREE.MeshBasicMaterial({color:'#f4fbff'}),w-.05,y0+H+.03,zb-.0078,g,false);f.rotation.y=Math.PI;const hand=bar(.004,.021,.002,w-.044,y0+H+.035,zb-.009,dark);hand.rotation.z=.6;bar(.012,.004,.002,w-.05,y0+H+.011,zb-.009,iceM)}
-  if(o.turn)SLOT.slice(0,n).forEach(p=>mesh(cyl(.125,.13,.006,40),discM,p.x,p.y-.002,p.z,g,false));
+  if(o.turn)SLOT.slice(0,n).forEach(p=>mesh(cyl(.125,.13,.006,40),discM,p.x,p.y+.002,p.z,g,false));
   if(o.crown){const l=[];for(const s of[-1,1])for(const[x,q]of[[.1,.055],[.2,.042],[.285,.03]])l.push(g0(new THREE.TorusGeometry(q,.007,8,26,Math.PI*1.35),at(s*x*(n>1?1:.6),y0+H+q*.55,zb,0,s>0?0:Math.PI,-.35)));const sc=n>1?.4:.28;l.push(g0(sph(.016,12,8),at(0,y0+H+.02,zb)));add(merge(l),trimM);mesh(itemGeo('crown',0),trimM,0,y0+H+.022,zb,g,false).scale.setScalar(sc)}
   return g}
 const GUP=['g_light','g_cool','g_turn','g_curve','g_crown'],caseWith=f=>({light:f('g_light'),cool:f('g_cool'),turn:f('g_turn'),curve:f('g_curve'),crown:f('g_crown')});let caseWas='';
