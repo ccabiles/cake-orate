@@ -660,7 +660,7 @@ OPT.tables[2][4]='f_cloth';OPT.tables[3][4]='f_fine';OPT.chairs[2][4]='f_cloth';
 /* tables and chairs */
 const TABLES=[[-1.35,3.3],[3,2.2],[-3,4.0],[-3,1.9]],seatG=new THREE.Group();shop.add(seatG);let seats=[];
 const fTier=()=>S.up.f_sturdy?1+['f_cloth','f_set','f_center','f_fine'].filter(k=>S.up[k]).length:0;
-function buildSeating(st){if(!fTier()){shabbySeating(OPT.seats[st.seats][3]);return}seatG.traverse(o=>o.geometry&&o.geometry.dispose());seatG.clear();seats=[];const t=OPT.tables[st.tables][3],c=OPT.chairs[st.chairs][3],n=OPT.seats[st.seats][3];
+function buildSeating(st){seatG.traverse(o=>o.geometry&&o.geometry.dispose());seatG.clear();seats=[];if(!fTier()){shabbySeating(OPT.seats[st.seats][3]);return}const t=OPT.tables[st.tables][3],c=OPT.chairs[st.chairs][3],n=OPT.seats[st.seats][3];
   const top=t.top?surf[t.top]:std({color:t.c,roughness:.35}),leg=std({color:t.leg,metalness:t.metal||0,roughness:t.metal?.28:.5}),cm=std({color:c.c,roughness:c.k==='plush'?.9:.45}),sm=c.s?std({color:c.s,roughness:.7}):cm;
   if(c.k==='plush'){cm.bumpMap=T.cloth;cm.bumpScale=.3}
   for(let i=0;i<n;i++){const[x,z]=TABLES[i],g=new THREE.Group();g.position.set(x,0,z);seatG.add(g);mesh(cyl(.36,.36,.03,36),top,0,.73,0,g);mesh(cyl(.362,.362,.012,36),leg,0,.712,0,g);mesh(cyl(.025,.025,.7,12),leg,0,.36,0,g);mesh(lathe([[.0001,.03],[.06,.03],[.22,.012],[.22,0],[.0001,0]],28),leg,0,0,0,g);dressTable(g);if(!S.up.f_center)mesh(cyl(.03,.025,.1,14),white,.05,.79,-.12,g);if(!S.up.f_center)for(let k=0;k<3;k++)mesh(itemGeo('daisy',0),ITEMS.daisy.mat,.05+Math.cos(k*2)*.03,.86+k*.012,-.12+Math.sin(k*2)*.03,g).scale.setScalar(.45);
