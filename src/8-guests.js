@@ -194,5 +194,5 @@ function stepGuests(dt,t){stepStaff(dt,t);let near=false;const talking=new Set(b
   door.rotation.y=lerp(door.rotation.y,near?1.68:0,1-Math.exp(-dt*(near?7:4)));
   for(const f of[...flights]){f.t+=dt*1.5;const k=smooth(f.t),e=headPos(f.p);f.o.position.set(lerp(f.from.x,e.x,k),lerp(f.from.y,1.15,k)+Math.sin(k*Math.PI)*.3,lerp(f.from.z,e.z-.15,k));if(f.t>=1){f.o.removeFromParent();flights.splice(flights.indexOf(f),1)}}
   for(const v of visits)v.cake?.update(0,t);
-  const v=queue[0];if(v&&v.ready&&v.type!=='judge'){if(S.cozy)v.pat=v.max;v.pat-=dt*(station==='counter'?1:.55)*(dialogOpen()?0:1);if(v.pat<=0){sendOff(v,'I have to run. Maybe next time!');cozyTip()}}
+  const v=queue[0];if(v&&v.ready&&v.type!=='judge'){if(S.cozy)v.pat=v.max;v.pat-=dt*(station==='counter'?1:.55)*(dialogOpen()||lull?0:1);if(v.pat<=0){sendOff(v,'I have to run. Maybe next time!');cozyTip()}}
   if(open&&!dialogOpen()){nextGuest-=dt;if(nextGuest<=0&&queue.length<3&&visits.length<7+(S.up.patio?2:0)+(S.up.upfl?3:0)&&(stocked().length||mystCake()||queue.length===0&&Math.random()<.2)){const m=mystVisit();if(m)spawn(m);else if(stocked().length)spawn();nextGuest=gapTime()}}}
