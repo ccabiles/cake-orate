@@ -6,7 +6,7 @@ A.start=()=>{if(A.ctx){A.ctx.resume?.();return}const C=window.AudioContext||wind
   const rv=c.createConvolver();rv.buffer=ir;const rg=c.createGain();rg.gain.value=.22;A.mg.connect(A.out);A.mg.connect(rv);A.fx.connect(A.out);rv.connect(rg).connect(A.out);
   A.nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=A.nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   // soft squish loop, opened while frosting
-  const s=c.createBufferSource();s.buffer=A.nb;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=700;f.Q.value=.8;A.sq=c.createGain();A.sq.gain.value=0;s.connect(f).connect(A.sq).connect(A.fx);s.start();A.sf=f;
+  const s=c.createBufferSource();s.buffer=A.nb;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=700;f.Q.value=.5;A.sq=c.createGain();A.sq.gain.value=0;const soft=c.createBiquadFilter();soft.type='lowpass';soft.frequency.value=1300;s.connect(f).connect(soft).connect(A.sq).connect(A.fx);s.start();A.sf=f;
   {const q=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*3,c.sampleRate),z=b.getChannelData(0);for(let i=0;i<z.length;i++)z[i]=(Math.random()*2-1)*.12+(Math.random()<.0004?(Math.random()*2-1)*3:0);q.buffer=b;q.loop=true;A.cr=c.createGain();A.cr.gain.value=0;q.connect(A.cr).connect(A.pg);q.start()}A.place();
   A.next=c.currentTime+.1;A.step=0;setInterval(()=>{if(c.state==='running'&&A.on)while(A.next<c.currentTime+.25)A.tick()},60)};
 A.note=(f,t,len,vol,type='sine',dest=A.mus,att=.008)=>{const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0004,t+len);o.connect(g).connect(dest);o.start(t);o.stop(t+len+.05);return o};
@@ -32,10 +32,10 @@ A.mel=[];A.tick=()=>{const k=A.tune,N=k===2?12:16,st=A.step%N,bar=(A.step/N|0)%8
 // music and sound effects have their own switches
 A.mix=()=>{if(!A.mg)return;const t=A.ctx.currentTime;A.mg.gain.setTargetAtTime(A.on?1:0,t,.06);A.fx.gain.setTargetAtTime(A.sfx?.6:0,t,.03);A.next=Math.max(A.next||0,t+.1)};
 A.play=n=>{if(!A.ctx||!A.sfx||A.ctx.state!=='running')return;const t=A.ctx.currentTime,F=A.fx;
-  if(n==='pop'){const f=hz([67,69,72,74,76,79,81,84][Math.min(7,A.run>>1)]);A.run=(A.run||0)+1;A.note(f*.5,t,.11,.24,'sine',F).frequency.exponentialRampToValueAtTime(f*.27,t+.09);A.note(f,t+.02,.16,.035,'sine',F);A.hiss(t,.06,.05,1400,F)}
-  if(n==='plop'){A.note(260,t,.14,.34,'sine',F).frequency.exponentialRampToValueAtTime(95,t+.11);A.hiss(t,.04,.1,900,F);A.note(hz(pick([84,86,88,91])),t+.05,.45,.04,'sine',F)}
+  if(n==='pop'){const f=hz([67,69,72,74,76,79,81,84][Math.min(7,A.run>>1)]);A.run=(A.run||0)+1;A.note(f*.5,t,.14,.17,'sine',F,.016).frequency.exponentialRampToValueAtTime(f*.27,t+.09);A.note(f,t+.02,.16,.035,'sine',F);A.hiss(t,.07,.035,950,F)}
+  if(n==='plop'){A.note(240,t,.17,.26,'sine',F,.014).frequency.exponentialRampToValueAtTime(95,t+.11);A.hiss(t,.05,.05,700,F);A.note(hz(pick([84,86,88,91])),t+.05,.45,.04,'sine',F)}
   if(n==='turn')A.hiss(t,.018,.05,2600,F);
-  if(n==='tick'){A.hiss(t,.025,.1,rnd(4200,7800),F);A.note(rnd(2400,4200),t,.05,.014,'sine',F)}
+  if(n==='tick'){A.hiss(t,.025,.06,rnd(3200,5600),F);A.note(rnd(2400,4200),t,.05,.014,'sine',F)}
   if(n==='drop')A.note(rnd(170,220),t,.12,.35,'sine',F).frequency.exponentialRampToValueAtTime(80,t+.1);
   if(n==='bell')for(const[f,d]of[[1318,0],[1760,.13]]){A.note(f,t+d,1.1,.16,'sine',F);A.note(f*2.76,t+d,.5,.05,'sine',F)}
   if(n==='cash'){A.hiss(t,.06,.3,3000,F);for(const[f,d]of[[1046,.07],[1568,.14],[2093,.2]])A.note(f,t+d,.5,.13,'triangle',F)}
@@ -44,5 +44,5 @@ A.play=n=>{if(!A.ctx||!A.sfx||A.ctx.state!=='running')return;const t=A.ctx.curre
   if(n==='tap')A.note(880,t,.05,.07,'sine',F)};
 A.birthday=()=>{if(!A.ctx||!A.sfx)return;const t=A.ctx.currentTime+.2,b=.42;let x=0;A.mus.gain.setTargetAtTime(.12,t,.1);for(const[n,l]of[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2]]){A.note(hz(n),t+x*b,l*b+.25,.2,'triangle',A.fx);A.note(hz(n-12),t+x*b,l*b+.2,.08,'sine',A.fx);x+=l}A.mus.gain.setTargetAtTime(.5,t+x*b+.5,.4)};
 A.plink=()=>{if(A.ctx&&A.sfx&&A.ctx.state==='running')A.note(rnd(900,1300),A.ctx.currentTime,.1,.05,'sine',A.fx)};
-A.squish=(v,f=700)=>{if(A.sq){A.sq.gain.setTargetAtTime(v,A.ctx.currentTime,.05);A.sf.frequency.setTargetAtTime(f,A.ctx.currentTime,.08)}};
+A.squish=(v,f=700)=>{if(A.sq){A.sq.gain.setTargetAtTime(v,A.ctx.currentTime,.09);A.sf.frequency.setTargetAtTime(f,A.ctx.currentTime,.08)}};
 document.addEventListener('visibilitychange',()=>{if(A.ctx)document.hidden?A.ctx.suspend():A.ctx.resume()});

@@ -1,7 +1,7 @@
 /* ---------- more room: a patio in front of the shop and a second floor up a spiral staircase ---------- */
 let view=0; // which part of the shop the counter shows: 0 inside, 1 patio, 2 upstairs
 const patioOk=()=>S.up.p_shade||!wet()&&calendar().season!=='winter';
-const inView=p=>{const y=p.y||0,z=p.g.position.z;return view===2?y>1.5:y<1.5&&(view===1||view===3?z>5.5:z<5.3)};
+const inView=p=>{const y=p.y||0,z=p.g.position.z;return view===2?y>1.5:y<1.5&&(view===1?z>5.5:z<5.3)};
 const zoneSeen=p=>view===2&&station==='counter'?(p.y||0)>1.2:(p.y||0)<2.5;
 /* the stairs turn once around a pole */
 const STAIR=[-2.3,4.7,.43,-.38],stairG=extraOf('upfl',STAIR[0],0,STAIR[1]);
@@ -51,7 +51,7 @@ for(const g of[seatZ[1],seatZ[2],shadeG,skyG])g.userData.keep=1;for(const g of[s
 const upLight=new THREE.PointLight('#ffd6a0',0,9,1.6);upLight.position.set(.2,UPY+2.1,2.6);scene.add(upLight);
 /* looking around: small buttons by the counter once there is more than one place to see */
 function setView(z){view=z;look.yaw=look.pitch=0;opened=null;C.snap=true;drawViews()}
-const VIEWS=[['Inside',()=>1],['Patio',()=>S.up.patio],['Upstairs',()=>S.up.upfl],['Outside',()=>1]];
-function drawViews(){const e=$('views'),on=station==='counter'&&(S.st.made>0||S.up.patio||S.up.upfl);e.hidden=!on;if(!on){view=0;return}e.innerHTML=VIEWS.map(([n,ok],i)=>ok()?`<button data-v="${i}" aria-pressed="${view===i}">${n}<i hidden></i></button>`:'').join('');for(const b of e.children)b.onclick=()=>{A.play('tap');setView(+b.dataset.v)}}
+const VIEWS=[['Inside',()=>1],['Patio',()=>S.up.patio],['Upstairs',()=>S.up.upfl]];
+function drawViews(){const e=$('views'),on=station==='counter'&&!!(S.up.patio||S.up.upfl);e.hidden=!on;if(!on){view=0;return}e.innerHTML=VIEWS.map(([n,ok],i)=>ok()?`<button data-v="${i}" aria-pressed="${view===i}">${n}<i hidden></i></button>`:'').join('');for(const b of e.children)b.onclick=()=>{A.play('tap');setView(+b.dataset.v)}}
 // a dot tells of comments in the places you are not looking at
 function viewDots(){const e=$('views');if(e.hidden)return;const n=[0,0,0,0];for(const p of folk)if(p.msg?.fresh||isOrder(p)){const y=(p.y||0)>1.5?2:p.g.position.z>5.5?1:0;if(y||p.g.position.z<5.3)n[y]++}if(!S.up.patio)n[3]=n[1];for(const b of e.children)b.lastChild.hidden=!n[b.dataset.v]||+b.dataset.v===view}
