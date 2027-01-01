@@ -116,13 +116,21 @@ class Cake{
   ring(type,tier,j,n,o={}){for(let k=0;k<n;k++){const i=(k+(o.ph||0))/n*NU,h=this.surf(tier,i,j),b=this.surf(tier,i+2,j);this.add(type,h,{dir:ITEMS[type].dir?b.p.sub(h.p).normalize():null,...o,color:Array.isArray(o.color)?o.color[k%o.color.length]:o.color})}}
 }
 /* ---------- judging a design ---------- */
+// toppings on one side are fine when they look meant: evenly spaced, like a crescent, or nestled together, like a posy
+function bunchOf(P,R){const n=P.length;if(n<3)return 0;let x=0,z=0;for(const p of P){x+=p[0]/n;z+=p[2]/n}if(Math.hypot(x,z)/R<.38)return 0;const d=P.map((p,i)=>{let m=9;for(let k=0;k<n;k++)if(k!==i)m=Math.min(m,Math.hypot(p[0]-P[k][0],p[1]-P[k][1],p[2]-P[k][2]));return m}),avg=d.reduce((a,b)=>a+b)/n,sd=Math.sqrt(d.reduce((a,b)=>a+(b-avg)**2,0)/n);return n>3&&(sd/avg<.26||d.filter(x=>x<.245).length>=n*.8)?1:2}
+// how patchy the frosting is, 0 to 1. Clean bands and clean stripes count as neat
+function patchOf(c){let a=0,b=0,n=0;c.tiers.forEach((t,q)=>{const nx=c.tiers[q+1]?.r||0,row=[],col=[];for(let j=0;j<NV;j+=3)for(let i=0;i<NU;i+=4){const s=j*NU+i;if(j<4||Math.hypot(t.base.p[s*3],t.base.p[s*3+2])<nx)continue;const v=Math.max(t.sh[0].cov[s],t.sh[1].cov[s])>.4?1:0;for(const[l,k]of[[row,j/3],[col,i/4+(j<BJ?0:NU)]]){const e=l[k]??=[0,0];e[0]+=v;e[1]++}n++}const f=l=>l.reduce((x,e)=>x+4*e[0]*(e[1]-e[0])/e[1],0);a+=f(row);b+=f(col)});return n?Math.min(a,b)/n:0}
 function judge(c){const cnt={};let cost=[5,10,16][c.spec.tiers-1]*(.7+.1*c.ly);const cols=new Set();let bx=0,bz=0,bw=0;
   for(const it of c.items){const I=ITEMS[it[0]];cnt[it[0]]=(cnt[it[0]]||0)+1;cost+=I.cost;const w=it[0]==='line'?0:I.cat==='t'?1:I.cat==='p'?.3:.05;bx+=it[1]*w;bz+=it[3]*w;bw+=w;if(I.tint)cols.add(it[9])}
   let cov=0,tot=0,gl=0;const avg=[0,0,0];c.tiers.forEach((t,i)=>{const nx=c.tiers[i+1]?.r||0;for(let s=0;s<N;s+=3){if(Math.hypot(t.base.p[s*3],t.base.p[s*3+2])<nx)continue;tot++;const v=t.sh[0].cov[s],g=t.sh[1].cov[s];cov+=Math.max(v,g);gl+=g>.6?1:0;if(v>.3)for(let k=0;k<3;k++)avg[k]+=t.sh[0].col[s*3+k]}});
   cov/=tot;gl/=tot;cost+=c.spec.tiers*(cov+gl*2);const n=cat=>Object.keys(cnt).filter(k=>ITEMS[k].cat===cat).reduce((a,k)=>a+cnt[k],0),pipe=n('p')-(cnt.line||0)*.85,top=n('t'),spr=n('s'),size=c.spec.tiers;
   const kinds=Object.keys(cnt).length+(gl>.05?1:0);
   const sc={Frosting:clamp(cov*1.08),Decoration:clamp(pipe/(22*size)*.5+top/(9*size)*.5+spr/(90*size)*.25+gl*1.2),Balance:bw?clamp(1.12-Math.hypot(bx,bz)/bw*2.2):0,Variety:clamp(kinds/5)*(cols.size>5?.75:1)};
-  const appeal=sc.Frosting*.28+sc.Decoration*.32+sc.Balance*.2+sc.Variety*.2;
+  const yuck=yuckOf(c,cnt,cov),flaws=[],patch=patchOf(c),R=c.tiers[0].r,at3=q=>c.items.filter(i=>ITEMS[i[0]].cat===q&&i[0]!=='line').map(i=>[i[1],i[2],i[3]]),bt=bunchOf(at3('t'),R),bp=bunchOf(at3('p'),R),bunch=top>2?bt:Math.max(bt,bp);
+  if(cov>.15&&cov<.85&&patch>.33)flaws.push('patchy');else if(cov>.3&&patch<.25)sc.Frosting=Math.max(sc.Frosting,.8);else if(cov<=.15&&sc.Decoration>.35)sc.Frosting=Math.max(sc.Frosting,.6);
+  if(bunch===2)flaws.push('bunched');else if(bw)sc.Balance=Math.max(sc.Balance,bunch===1||bt===1||bp===1?.85:top+pipe<3?.6:sc.Balance);if(sc.Decoration<.22)flaws.push('plain');
+  if(c.spec.flavor===MOLDY||c.spec.flavor===TUNA)cost*=.5;if(c.spec.frost==='sour')cost*=.75;
+  const appeal=Math.max(.05,(yuck.length?-.06-.09*Math.min(4,yuck.length):0)+sc.Frosting*.28+sc.Decoration*.32+sc.Balance*.2+sc.Variety*.2);
   const tags=[],f=FLAVORS[c.spec.flavor][0],k=tot*cov||1,hsl={};new THREE.Color(avg[0]/k*.99,avg[1]/k*.99,avg[2]/k*.99).getHSL(hsl);const q=(a,m)=>a.reduce((s,x)=>s+(cnt[x]||0),0)>=m;
   const gd=c.tiers.some(t=>t.sh[1].used&&t.sh[1].col[0]<.2&&t.sh[1].cov[0]+t.sh[1].cov[TJ*NU]>.2);
   if(f==='Chocolate'||gd||q(['curl','cookie','wafer'],3)||hsl.l<.14&&cov>.4)tags.push('chocolate');
@@ -133,4 +141,5 @@ function judge(c){const cnt={};let cost=[5,10,16][c.spec.tiers-1]*(.7+.1*c.ly);c
   if(size>1)tags.push('tall');
   if(q(['candle'],1))tags.push('birthday');
   if(cnt.crown||q(['pearls','gold','silver'],12)||cnt.swan||q(['gem'],3))tags.push('elegant');
-  return{cost:Math.round(cost*100)/100,scores:sc,appeal,tags}}
+  if(yuck.length)tags.push('yucky');
+  return{cost:Math.round(cost*100)/100,scores:sc,appeal,tags,yuck,flaws}}
