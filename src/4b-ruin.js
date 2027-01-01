@@ -174,5 +174,5 @@ const FAULTS=['leak','rats','walls','lights','floor','front'],PESTS=['flies','ro
 const condition=()=>FAULTS.filter(k=>S.up[k]).length/FAULTS.length,sk=k=>S.skill[k]||0,tablesN=()=>[1,2,3,4].filter(n=>S.up['table'+n]).length,capN=()=>S.up.case6?6:S.up.case3?3:S.up.case2?2:1;
 function applyGrowth(){for(const k in extra)extra[k].visible=!!S.up[k];extra.pipe.visible=!S.up.d_tap;leftG.position.x=S.up.room?-4:-2.2;for(const k of[...FAULTS,...PESTS])ruin[k].visible=!S.up[k];partition.visible=!S.up.room;ruin.walls.children.forEach((m,i)=>{if(i<3)m.visible=!S.up.room});S.style.seats=tablesN();const n=capN();
   steps[1].visible=n>3;steps[0].visible=n>1||!!S.up.glass;steps[0].scale.x=n>1?1:.32;drawCase();if(S.up.stool2||S.up.stool3)extra.stool1.visible=false;if(S.up.stool3)extra.stool2.visible=false;hire();drawTill();awn.visible=!!S.up.front&&!!OPT.awning[S.style.awning][3];applyLive();applyFest();signM.rotation.z=S.up.front?0:-.045;signM.position.y=S.up.front?2.97:2.93;patch.visible=!!S.up.front;
-  facM.map=S.up.front?null:grime2;facM.needsUpdate=true}
+  facM.map=S.up.front?null:grime2;facM.needsUpdate=true;applyScatter()}
 const grime2=tex(256,256,(g,w,h)=>{fill(g,'#d8cbbd',w,h);speck(g,w,h,120,['#b8a48f','#f6eee2','#a5907c'],2,12)},1,1);
