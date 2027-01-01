@@ -1,5 +1,5 @@
 /* ---------- saved game ---------- */
-const FRESH=()=>({v:1,money:0,xp:0,lv:1,lvSold:0,keep:0,sp:0,buzz:4,tune:0,week:{e:0,n:0,good:0,bad:0,made:0,miss:0,buzz:4},lastWeek:null,rival:null,beaten:0,up:{},skill:{},day:1,book:[],case:[null,null,null,null,null,null],trend:['chocolate','pink'],owned:{},notes:[],log:[],days:{},done:{},
+const FRESH=()=>({v:1,money:0,xp:0,lv:1,lvSold:0,keep:0,sp:0,buzz:4,tune:0,week:{e:0,n:0,good:0,bad:0,made:0,miss:0,buzz:4},lastWeek:null,rival:null,beaten:0,special:null,recs:[],up:{},skill:{},day:1,book:[],case:[null,null,null,null,null,null],trend:['chocolate','pink'],owned:{},notes:[],log:[],days:{},done:{},
   st:{sold:0,slices:0,whole:0,earned:0,made:0,parties:0,birthdays:0,dates:0,deliveries:0,happy:0,judge:0,judged:0,best:0,tall:0,msg:0,kinds:0,styled:{},served:0,nextJudge:8,rats:0,todayE:0,todayS:{}},
   style:{name:'Buttercream Lane',menuTitle:'Our cakes',light:0,walls:0,floor:0,counter:0,tables:0,chairs:0,seats:0,display:0,menu:0,facade:0,awning:0},music:true,sfx:true});
 let S=FRESH();
@@ -16,6 +16,11 @@ const sliceOf=b=>Math.max(2,Math.ceil(priceOf(b)/8*1.5));
 function pay(n,kind='prize',what='',who=''){const sale=kind==='sale',was=S.money;S.money=Math.round(Math.max(0,S.money+n)*100)/100;n=Math.round((S.money-was)*100)/100;if(n){S.log.unshift({d:S.day,k:kind,n,what,who});S.log.length=Math.min(S.log.length,400);const t=S.days[S.day]??={sale:0,cake:0,shop:0,prize:0};t[kind]+=n}if(n>0){if(sale)S.week.e+=n;S.st.earned+=n;if(sale)S.st.todayE+=n}$('money').textContent=usd(Math.round(S.money));save()}
 const canRise=()=>S.lv<TOP&&S.xp>=needXP(S.lv+1)&&S.lvSold>=GOAL(S.lv)[0];
 function gain(x){S.xp+=Math.round(x);if(canRise()){S.lv++;S.lvSold=0;S.sp++;levelCard(S.lv)}drawLevel();save()}
+/* ---------- featured cakes: the menu has to be big enough first ---------- */
+const MENU_DAY=4,MENU_REC=6,ownCakes=()=>S.book.filter(b=>!b.crumby).length,isDay=b=>S.special?.id===b.id&&ownCakes()>=MENU_DAY,isRec=b=>S.recs.includes(b.id)&&ownCakes()>=MENU_REC;
+// how strongly a cake is pushed: a new cake of the day draws most, and less each day it stays the same
+const push=b=>isDay(b)?.34*Math.max(.35,1-.2*(S.day-S.special.day)):isRec(b)?.13:0;
+const badge=b=>isDay(b)?'Cake of the day':isRec(b)?'Recommended':'';
 /* ---------- milestones ---------- */
 const MILES=[['first','First bake','Finish your first cake',s=>s.st.made,1,15],['sale','Open for business','Sell to your first customer',s=>s.st.served,1,10],['ten','Regulars','Serve 10 customers',s=>s.st.served,10,30],['fifty','Talk of the street','Serve 50 customers',s=>s.st.served,50,120],
   ['hund','First hundred','Earn $100 in total',s=>s.st.earned,100,20],['thou','Sweet success','Earn $1,000 in total',s=>s.st.earned,1000,100],['five','Cake empire','Earn $5,000 in total',s=>s.st.earned,5000,400],['slice','By the slice','Sell 25 slices',s=>s.st.slices,25,40],
@@ -40,7 +45,7 @@ function opinion(b,likes,dis,away){let l=.34+b.appeal*.36+rnd(-.1,.1);const hit=
   const fault=away?[]:[['leak','A drip landed on my head, though.'],['rats','Was that a rat under the counter?'],['walls','Mind the holes in those walls.'],['lights','The lights keep flickering.'],['floor','I nearly tripped on that floor.']].filter(f=>!S.up[f[0]]);let end='';if(fault.length&&Math.random()<.5){end=' '+pick(fault)[1];l-=.07}
   l=clamp(l);return{l,s:s[0].toUpperCase()+s.slice(1)+end}}
 function review(b,who,o,extra=''){const dp=(o.l-.45)*16;b.pop=clamp(b.pop+(dp>0?dp*(1+.25*sk('fame')):dp),3,100);gain(2+o.l*5);S.buzz=clamp(S.buzz+(o.l-.42)*3*(1+.25*sk('fame')),0,100);S.week.n++;if(o.l>.72){S.st.happy++;S.week.good++}else if(o.l<.48)S.week.bad++;S.notes.unshift({who,cake:b.name,s:o.s,l:o.l,day:S.day,extra});S.notes.length=Math.min(S.notes.length,40);save();checkMiles();drawMenuNow()}
-const menuList=()=>S.book.filter(b=>!b.crumby||S.case.some(c=>c&&c.id===b.id)).map(b=>({name:b.name,price:priceOf(b),pop:b.pop})).sort((a,b)=>b.pop-a.pop);
+const menuList=()=>S.book.filter(b=>!b.crumby||S.case.some(c=>c&&c.id===b.id)).map(b=>({name:(isDay(b)?'Today: ':isRec(b)?'★ ':'')+b.name,price:priceOf(b),pop:b.pop+(isDay(b)?1000:isRec(b)?500:0)})).sort((a,b)=>b.pop-a.pop);
 const drawMenuNow=()=>drawMenu(S.style,menuList());
 /* ---------- the first cake in the case: plain, lumpy and shedding crumbs, for the player to beat ---------- */
 const starterCake=()=>{const c=new Cake({shape:'round',tiers:1,flavor:0,size:1,stand:2,frost:'buttercream',layers:1,crumby:true});for(let i=0;i<46;i++){const a=rnd(TAU),r=rnd(.84,1.06);c.items.push(['crumb',+(Math.cos(a)*r).toFixed(3),0,+(Math.sin(a)*r).toFixed(3),0,+Math.sin(a).toFixed(3),0,+Math.cos(a).toFixed(3),+rnd(.45,1.5).toFixed(2),pick(ITEMS.crumb.cols)])}for(let i=0;i<9;i++){const a=rnd(TAU),r=rnd(.35,.7);c.items.push(['crumb',Math.cos(a)*r,c.th-.04,Math.sin(a)*r,0,0,0,1,rnd(.5,1),pick(ITEMS.crumb.cols)])}c.rebuild();return[c,'Crumby Cake',4]};
